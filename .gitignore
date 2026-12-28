@@ -1,0 +1,75 @@
+######################################################################
+# 构建产物
+target/
+*.class
+/build/
+!gradle/wrapper/gradle-wrapper.jar
+!.mvn/wrapper/maven-wrapper.jar
+.flattened-pom.xml
+
+######################################################################
+# 前端依赖与构建输出
+node_modules/
+dist/
+pnpm-lock.yaml
+package-lock.json
+yarn.lock
+.eslintrc-auto-import.json
+**/auto-imports.d.ts
+**/components.d.ts
+**/*.generated.ts
+
+######################################################################
+# IDE
+.idea/
+.vscode/
+*.iws
+*.iml
+*.ipr
+.classpath
+.project
+.settings/
+.factorypath
+.springBeans
+.apt_generated
+rebel.xml
+nbproject/private/
+nbbuild/
+nbdist/
+.nb-gradle/
+.history/
+
+######################################################################
+# 本地配置与敏感信息
+.deploy-config.json
+*.local
+*-local.*
+*local.yml
+*.xml.versionsBackup
+*.swp
+*.log
+*.log.*
+logs/
+output/
+data/
+.scratch/
+build-verify/
+build-tmp-*/
+build-t2/
+build-test/
+build-probe/
+
+# 部署相关构建产物与离线中间件
+*.tar.gz
+component/*.tgz
+component/*.tgz.*
+component/*.zip
+component/kafka*/
+
+# 个人文档与本机资料（含软考资料等，不提交到代码仓库）
+.doc/
+
+######################################################################
+# OS
+.DS_Store
+Thumbs.db

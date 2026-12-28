@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="plus.ruoyi.business.workorder.mapper.AlarmStatMapper">
+
+    <!--
+      告警统计 SQL 说明（口径写死，任何新指标都必须遵守）：
+      1. 所有查询统一带 is_deleted = '0' AND suppressed = 0：
+         suppressed = 0 是基础过滤，抑制记录对使用者不可见，既不算告警也不算分母；
+      2. 闭环率 / 误报率的分母是「已复核」= 已闭环(status=4) + 误报(status=2)，
+         不含待复核(0) 与已派单(3)：它们还没出结论，计入分母会把口径拉低；
+      3. 时间区间一律按 alarm_time；分组的归属用 group_id 快照。
+    -->
+
+    <!-- 按设备分组统计（页面主表） -->
+    <select id="selectGroupStatistics" resultType="plus.ruoyi.business.workorder.domain.vo.AlarmGroupStatisticsVo">
+        SELECT
+            t.group_id                                                        AS groupId,
+            MAX(t.group_name)                                                 AS groupName,
+            COUNT(1)                                                          AS alarmCount,
+            SUM(CASE WHEN t.status IN ('2', '4') THEN 1 ELSE 0 END)           AS reviewedCount,
+            SUM(CASE WHEN t.status = '4' THEN 1 ELSE 0 END)                   AS closedCount,
+            SUM(CASE WHEN t.status = '2' THEN 1 ELSE 0 END)                   AS falseCount,
+            SUM(CASE WHEN t.status = '0' THEN 1 ELSE 0 END)                   AS pendingCount,
+            SUM(CASE WHEN t.status = '3' THEN 1 ELSE 0 END)                   AS dispatchedCount,
+            ROUND(
+                CASE WHEN SUM(CASE WHEN t.status IN ('2', '4') THEN 1 ELSE 0 END) = 0 THEN 0
+                     ELSE SUM(CASE WHEN t.status = '4' THEN 1 ELSE 0 END) * 100.0
+                        / SUM(CASE WHEN t.status IN ('2', '4') THEN 1 ELSE 0 END)
+                END, 2)                                                       AS closeRate,
+            ROUND(
+                CASE WHEN SUM(CASE WHEN t.status IN ('2', '4') THEN 1 ELSE 0 END) = 0 THEN 0
+                     ELSE SUM(CASE WHEN t.status = '2' THEN 1 ELSE 0 END) * 100.0
+                        / SUM(CASE WHEN t.status IN ('2', '4') THEN 1 ELSE 0 END)
+                END, 2)                                                       AS falseRate
+        FROM b_alarm_ticket t
+        WHERE t.is_deleted = '0'
+          AND t.suppressed = 0
+          AND t.alarm_time &gt;= #{beginTime}
+          AND t.alarm_time &lt;= #{endTime}
+        GROUP BY t.group_id
+        ORDER BY alarmCount DESC
+    </select>
+
+    <!-- 总体统计（顶部指标卡） -->
+    <select id="selectOverallStatistics" resultType="plus.ruoyi.business.workorder.domain.vo.AlarmOverallStatisticsVo">
+        SELECT
+            COUNT(1)                                                          AS alarmCount,
+            SUM(CASE WHEN t.status = '0' THEN 1 ELSE 0 END)                   AS pendingCount,
+            SUM(CASE WHEN t.status = '3' THEN 1 ELSE 0 END)                   AS dispatchedCount,
+            SUM(CASE WHEN t.status = '4' THEN 1 ELSE 0 END)                   AS closedCount,
+            SUM(CASE WHEN t.status = '2' THEN 1 ELSE 0 END)                   AS falseCount,
+            SUM(CASE WHEN t.status IN ('2', '4') THEN 1 ELSE 0 END)           AS reviewedCount,
+            ROUND(
+                CASE WHEN SUM(CASE WHEN t.status IN ('2', '4') THEN 1 ELSE 0 END) = 0 THEN 0
+                     ELSE SUM(CASE WHEN t.status = '4' THEN 1 ELSE 0 END) * 100.0
+                        / SUM(CASE WHEN t.status IN ('2', '4') THEN 1 ELSE 0 END)
+                END, 2)                                                       AS closeRate,
+            ROUND(
+                CASE WHEN SUM(CASE WHEN t.status IN ('2', '4') THEN 1 ELSE 0 END) = 0 THEN 0
+                     ELSE SUM(CASE WHEN t.status = '2' THEN 1 ELSE 0 END) * 100.0
+                        / SUM(CASE WHEN t.status IN ('2', '4') THEN 1 ELSE 0 END)
+                END, 2)                                                       AS falseRate,
+            ROUND(AVG(CASE WHEN t.audit_time IS NOT NULL
+                           THEN TIMESTAMPDIFF(MINUTE, t.alarm_time, t.audit_time) END), 1)
+                                                                              AS avgReviewMinutes,
+            ROUND(AVG(CASE WHEN t.assign_time IS NOT NULL AND t.close_time IS NOT NULL
+                           THEN TIMESTAMPDIFF(MINUTE, t.assign_time, t.close_time) END), 1)
+                                                                              AS avgDisposalMinutes
+        FROM b_alarm_ticket t
+        WHERE t.is_deleted = '0'
+          AND t.suppressed = 0
+          AND t.alarm_time &gt;= #{beginTime}
+          AND t.alarm_time &lt;= #{endTime}
+    </select>
+
+    <!-- 按天趋势（折线图） -->
+    <select id="selectAlarmTrend" resultType="plus.ruoyi.business.workorder.domain.vo.AlarmTrendVo">
+        SELECT
+            DATE_FORMAT(t.alarm_time, '%Y-%m-%d')                             AS statDate,
+            COUNT(1)                                                          AS alarmCount,
+            SUM(CASE WHEN t.status = '4' THEN 1 ELSE 0 END)                   AS closedCount,
+            SUM(CASE WHEN t.status = '2' THEN 1 ELSE 0 END)                   AS falseCount
+        FROM b_alarm_ticket t
+        WHERE t.is_deleted = '0'
+          AND t.suppressed = 0
+          AND t.alarm_time &gt;= #{beginTime}
+          AND t.alarm_time &lt;= #{endTime}
+        GROUP BY DATE_FORMAT(t.alarm_time, '%Y-%m-%d')
+        ORDER BY statDate ASC
+    </select>
+
+</mapper>
