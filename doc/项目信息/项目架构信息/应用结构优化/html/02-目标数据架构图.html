@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>目标数据架构图 · 智能视觉火情预警平台</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{width:1600px;background:#EFF3F7;color:#1B2534;
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;-webkit-font-smoothing:antialiased}
+  .page{padding:30px 34px 34px}
+  .hd{background:linear-gradient(100deg,#1D3557 0%,#2C4A73 55%,#457B9D 100%);
+    border-radius:12px;padding:24px 30px;color:#fff;position:relative;overflow:hidden}
+  .hd::after{content:"";position:absolute;right:-60px;top:-80px;width:300px;height:300px;border-radius:50%;
+    background:radial-gradient(circle,rgba(232,57,70,.5),rgba(232,57,70,0) 68%)}
+  .hd h1{font-size:29px;letter-spacing:1.4px;font-weight:700}
+  .hd h1 span{font-size:14px;font-weight:400;opacity:.8;letter-spacing:.6px;margin-left:12px}
+  .hd .q{margin-top:10px;font-size:14.5px;color:#CFE0EE}
+  .hd .q b{color:#FFC9C4;font-weight:600}
+  .sec{margin-top:22px}
+  .sec-hd{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .sec-hd b{font-size:16.5px;letter-spacing:1.2px}
+  .sec-hd em{font-style:normal;font-size:11.5px;color:#457B9D;background:#E3EDF4;padding:3px 9px;border-radius:4px}
+  .sec-hd .line{flex:1;height:1px;background:linear-gradient(90deg,#C6D4E0,transparent)}
+
+  .chain{display:flex;align-items:stretch}
+  .layer{flex:1;background:#fff;border:1px solid #DEE6EE;border-radius:10px;overflow:hidden}
+  .layer .lh{padding:9px 13px;color:#fff}
+  .layer .lh .t{font-size:13.5px;font-weight:700;letter-spacing:.7px}
+  .layer .lh .e{font-size:9.8px;opacity:.75}
+  .layer .lb{padding:11px 13px}
+  .layer .lb div{font-size:12px;color:#4F6073;padding:4px 0;line-height:1.5}
+  .layer .lb div b{color:#1D3557;font-weight:600}
+  .layer .lb div span{color:#8FA0B0;font-size:11px}
+  .sep{flex:0 0 24px;display:flex;align-items:center;justify-content:center;color:#E63946;font-size:14px;font-weight:700}
+
+  .mq{background:#FDF0EF;border:1px solid #F3C4BF;border-radius:8px;padding:9px 12px;margin-top:9px}
+  .mq .t{font-size:12.5px;font-weight:700;color:#C4382F}
+  .mq .d{font-size:11.5px;color:#8A4A42;margin-top:3px}
+
+  .tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+  .tier{background:#fff;border:1px solid #DEE6EE;border-radius:10px;padding:13px 15px;border-top:3px solid #E63946}
+  .tier.t2{border-top-color:#F77F00}.tier.t3{border-top-color:#457B9D}
+  .tier .th{display:flex;align-items:baseline;justify-content:space-between}
+  .tier .th .t{font-size:14.5px;font-weight:700;color:#1D3557}
+  .tier .th .r{font-size:11px;color:#93A3B3}
+  .tier .d{font-size:11.6px;color:#6B7A8B;margin-top:6px;line-height:1.6}
+  .tier .m{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+  .mm{font-size:11px;color:#B3341F;background:#FDECEA;border:1px solid #F6D3CE;padding:2px 7px;border-radius:4px}
+  .mm.sys{color:#2C4A73;background:#E9F0F6;border-color:#D2E0EC}
+
+  .doms{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .dom{background:#fff;border:1px solid #DEE6EE;border-radius:9px;padding:12px 14px;border-left:3px solid #457B9D}
+  .dom.d2{border-left-color:#F77F00}.dom.d3{border-left-color:#E63946}.dom.d4{border-left-color:#7A9E9F}
+  .dom .t{font-size:13.5px;font-weight:700;color:#1D3557}
+  .dom .d{font-size:11.4px;color:#6B7A8B;margin-top:5px;line-height:1.55}
+  .dom .tb{margin-top:8px;font-family:"Consolas","Courier New",monospace;font-size:10.6px;color:#B3341F;background:#FDECEA;border-radius:4px;padding:4px 7px;display:inline-block;word-break:break-all}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .box{background:#fff;border:1px solid #DEE6EE;border-radius:10px;padding:14px 16px}
+  .box .bt{font-size:13.5px;font-weight:700;color:#1D3557;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .box .bt i{font-style:normal;width:4px;height:13px;background:#E63946;border-radius:2px;display:inline-block}
+  .kv{display:flex;gap:10px;margin-bottom:7px;align-items:flex-start}
+  .kv .k{flex:0 0 96px;font-size:12px;font-weight:600;color:#1D3557;background:#F4F8FB;border:1px solid #DCE6EF;border-radius:6px;padding:6px 9px}
+  .kv .v{flex:1;font-size:11.8px;color:#6B7A8B;line-height:1.6;padding-top:1px}
+  .kv .v b{color:#1D3557;font-weight:600}
+  .kv .v code{font-family:"Consolas",monospace;font-size:11px;color:#B3341F;background:#FDECEA;padding:1px 5px;border-radius:3px}
+  .foot{margin-top:20px;text-align:center;font-size:11.5px;color:#8FA0B0;border-top:1px dashed #CFD9E3;padding-top:12px}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hd">
+    <h1>智能视觉火情预警平台 · 目标数据架构<span>TARGET DATA ARCHITECTURE</span></h1>
+    <div class="q">解决 <b>「数据怎么管、怎么流」</b> —— 图片出库入分布式对象存储、帧全量留存并统一保留期、消息只传引用不传二进制</div>
+  </div>
+
+  <!-- 数据流转链路 -->
+  <div class="sec">
+    <div class="sec-hd"><b>一、数据流转链路</b><em>从哪来 → 到哪去</em><div class="line"></div></div>
+    <div class="chain">
+      <div class="layer">
+        <div class="lh" style="background:#1D3557"><div class="t">数据源</div><div class="e">SOURCE</div></div>
+        <div class="lb">
+          <div><b>视频流</b> <span>RTSP/FLV</span></div>
+          <div><b>图片 / 文字 / 音频</b></div>
+          <div><b>人工操作</b> <span>复核标注</span></div>
+        </div>
+      </div>
+      <div class="sep">▶</div>
+      <div class="layer">
+        <div class="lh" style="background:#2A6F97"><div class="t">策略提取</div><div class="e">EXTRACT</div></div>
+        <div class="lb">
+          <div><b>抽帧</b> <span>按场景集频率</span></div>
+          <div><b>预处理</b> <span>缩放/ROI/编码</span></div>
+          <div><b>入对象存储</b> <span>拿对象引用</span></div>
+        </div>
+      </div>
+      <div class="sep">▶</div>
+      <div class="layer">
+        <div class="lh" style="background:#457B9D"><div class="t">算法网关</div><div class="e">INFER</div></div>
+        <div class="lb">
+          <div><b>场景集搭配</b> <span>按场景选算法</span></div>
+          <div><b>三维路由</b> <span>输入×场景×能力</span></div>
+          <div><b>结论回写</b> <span>类型+置信度</span></div>
+        </div>
+      </div>
+      <div class="sep">▶</div>
+      <div class="layer">
+        <div class="lh" style="background:#E63946"><div class="t">数据服务</div><div class="e">SERVICE</div></div>
+        <div class="lb">
+          <div><b>告警管理</b> <span>按时间窗口提取</span></div>
+          <div><b>工单流转</b></div>
+          <div><b>数据集沉淀</b></div>
+        </div>
+      </div>
+      <div class="sep">▶</div>
+      <div class="layer">
+        <div class="lh" style="background:#3D4A5C"><div class="t">消费方</div><div class="e">CONSUME</div></div>
+        <div class="lb">
+          <div><b>指挥大屏</b></div>
+          <div><b>审核工作台</b></div>
+          <div><b>消息中枢视图</b> <span>队列与结果</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="mq">
+      <div class="t">消息中间件（RocketMQ）：贯穿全链路的缓冲与削峰层</div>
+      <div class="d">消息体只携带 <b>对象引用 + 元数据</b>，不携带图片二进制 —— 单条消息默认上限 4MB，一张 1080p JPEG 已接近上限，带二进制会把消息中间件变成新瓶颈</div>
+    </div>
+  </div>
+
+  <!-- 数据集留存 -->
+  <div class="sec">
+    <div class="sec-hd"><b>二、多模态数据集统一留存</b><em>帧怎么留 · 留多久</em><div class="line"></div></div>
+    <div class="two">
+      <div class="box">
+        <div class="bt"><i></i>留存原则</div>
+        <div class="kv"><div class="k">全量留存</div><div class="v"><b>每帧都存、不抽样</b> —— 用于证明「未告警的帧也已检查且无异常」，证据链不可裁剪</div></div>
+        <div class="kv"><div class="k">索引常驻</div><div class="v">检索条件（通道 / 时段 / 场景集 / 算法结论 / 是否告警 / 是否关联工单）与算法结论<b>留在业务库与检索层</b>，帧体统一入对象存储</div></div>
+        <div class="kv"><div class="k">单帧降质</div><div class="v">巡检帧按场景集降分辨率与图像质量，<b>告警帧保留原始分辨率</b>并长期保留</div></div>
+        <div class="kv"><div class="k">单一存储层</div><div class="v">全量帧统一存放于<b>分布式对象存储</b>，按统一保留期到期清理，生命周期规则下沉存储侧</div></div>
+      </div>
+      <div class="box">
+        <div class="bt"><i></i>不做冷热分层的取舍</div>
+        <div class="kv"><div class="k">决策</div><div class="v">全量帧<b>统一存放、不区分冷热层</b>，仅用保留期长短区分留存时长</div></div>
+        <div class="kv"><div class="k">换来</div><div class="v">取回即读、<b>没有归档回捞延迟</b> —— 误报申诉举证、阈值调参回捞、审计调阅都能实时获取</div></div>
+        <div class="kv"><div class="k">代价</div><div class="v">失去归档介质的价格折算，<b>全量留存的成本按标准存储计</b>，需靠保留期、单帧降质与间隔分级三条旋钮控量</div></div>
+        <div class="kv"><div class="k">前提</div><div class="v">保留期与降质档位必须先按实际存储报价与识别可用性实测确认，见容量清单任务 D / E</div></div>
+      </div>
+    </div>
+    <div class="tiers" style="margin-top:13px">
+      <div class="tier">
+        <div class="th"><div class="t">保留期 · 30 天</div><div class="r">成本最低</div></div>
+        <div class="d">仅覆盖近期复核与短期申诉；超出即无法举证，不适用于需要追责与调参回捞的场景</div>
+        <div class="m"><span class="mm">日常巡检</span></div>
+      </div>
+      <div class="tier t2">
+        <div class="th"><div class="t">保留期 · 90 天</div><div class="r">建议基线</div></div>
+        <div class="d">覆盖一个季度内的误报申诉、事故追责与阈值调参回捞，是成本与可用性的平衡点</div>
+        <div class="m"><span class="mm">告警监控</span><span class="mm">重点区域</span></div>
+      </div>
+      <div class="tier t3">
+        <div class="th"><div class="t">保留期 · 1 年</div><div class="r">成本最高</div></div>
+        <div class="d">完整年度追溯、监管审计与数据集迭代训练；建议只对高风险区域与关键通道开启</div>
+        <div class="m"><span class="mm">重点区域</span><span class="mm">节假日</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 新增主题域 -->
+  <div class="sec">
+    <div class="sec-hd"><b>三、新增主题域</b><em>数据模型扩展</em><div class="line"></div></div>
+    <div class="doms">
+      <div class="dom">
+        <div class="t">输入源域</div>
+        <div class="d">多输入源注册与各类型的提取策略</div>
+        <div class="tb">输入源 · 提取策略</div>
+      </div>
+      <div class="dom d2">
+        <div class="t">场景集域</div>
+        <div class="d">场景定义、通道绑定、生效条件与策略覆盖</div>
+        <div class="tb">场景集 · 场景通道关联</div>
+      </div>
+      <div class="dom d3">
+        <div class="t">算法域</div>
+        <div class="d">算法注册（能力 / 输入类型 / 场景标签）与调用任务</div>
+        <div class="tb">算法注册 · 算法任务</div>
+      </div>
+      <div class="dom d4">
+        <div class="t">数据集域</div>
+        <div class="d">多模态样本与人工标注回流</div>
+        <div class="tb">数据集样本 · 样本标注</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 治理 -->
+  <div class="sec">
+    <div class="sec-hd"><b>四、存储改造与治理要点</b><em>存哪 · 怎么管</em><div class="line"></div></div>
+    <div class="two">
+      <div class="box">
+        <div class="bt"><i></i>关键改造</div>
+        <div class="kv"><div class="k">图片出库</div><div class="v">抽帧记录中的<b>图片内容字段</b>移除，改为对象存储引用 + 尺寸 + 哈希；告警记录的图片字段同步改为对象引用</div></div>
+        <div class="kv"><div class="k">只传引用</div><div class="v">消息与接口一律传<b>对象引用</b>，出向带宽从 GB 级降到 MB 级</div></div>
+        <div class="kv"><div class="k">全量留存</div><div class="v"><b>每帧都存、不抽样</b> —— 用于证明「未告警的帧也已检查且无异常」；成本靠保留期与降质解决，不靠丢弃帧</div></div>
+        <div class="kv"><div class="k">单帧降质</div><div class="v">巡检帧按场景集降分辨率与图像质量，<b>告警帧保留原始分辨率</b>并按保留期留足</div></div>
+        <div class="kv"><div class="k">生命周期</div><div class="v">按场景集的<b>保留期</b>规则下沉到对象存储侧，不依赖应用定时任务</div></div>
+      </div>
+      <div class="box">
+        <div class="bt"><i></i>沿用的治理规范</div>
+        <div class="kv"><div class="k">统一主键</div><div class="v">雪花 ID，样本与工单一律沿用</div></div>
+        <div class="kv"><div class="k">多租户</div><div class="v">租户标识 + 多租户实体基类，样本按租户隔离</div></div>
+        <div class="kv"><div class="k">逻辑删除</div><div class="v">逻辑删除标识，数据集样本同理</div></div>
+        <div class="kv"><div class="k">去重保障</div><div class="v">缓存唯一占位 + 业务库唯一约束双保险，替代现有查库判定</div></div>
+        <div class="kv"><div class="k">审计留痕</div><div class="v">样本的生成、标注、导出全链路审计</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">智能视觉火情预警平台 · 目标数据架构 · 详见《应用结构优化方案》4.2 / 5.6 / 5.7</div>
+</div>
+</body>
+</html>

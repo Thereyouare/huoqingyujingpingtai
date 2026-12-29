@@ -1,0 +1,173 @@
+{
+  "results": [
+    {
+      "name": "登录页",
+      "file": "01-登录页.png",
+      "status": "OK",
+      "url": "/index",
+      "title": "工作台 - 火情智能预警平台"
+    },
+    {
+      "name": "首页工作台",
+      "file": "02-首页工作台.png",
+      "status": "OK",
+      "url": "/index",
+      "title": "工作台 - 火情智能预警平台"
+    },
+    {
+      "name": "可视化大屏",
+      "file": "03-可视化大屏.png",
+      "status": "OK",
+      "url": "/screen",
+      "title": "可视化大屏 - 火情智能预警平台"
+    },
+    {
+      "name": "实时告警",
+      "file": "04-实时告警.png",
+      "status": "OK",
+      "url": "/fireManage/realtimeAlarm",
+      "title": "实时告警 - 火情智能预警平台"
+    },
+    {
+      "name": "告警规则配置",
+      "file": "05-告警规则配置.png",
+      "status": "OK",
+      "url": "/fireManage/alarmRule",
+      "title": "告警规则配置 - 火情智能预警平台"
+    },
+    {
+      "name": "工单列表",
+      "file": "06-工单列表.png",
+      "status": "OK",
+      "url": "/workOrder/list",
+      "title": "工单列表 - 火情智能预警平台"
+    },
+    {
+      "name": "工单处置",
+      "file": "07-工单处置.png",
+      "status": "OK",
+      "url": "/workOrder/dispose",
+      "title": "工单处置 - 火情智能预警平台"
+    },
+    {
+      "name": "设备列表",
+      "file": "08-设备列表.png",
+      "status": "OK",
+      "url": "/device/deviceInfo",
+      "title": "设备列表 - 火情智能预警平台"
+    },
+    {
+      "name": "视频监控",
+      "file": "09-视频监控.png",
+      "status": "OK",
+      "url": "/device/videoMonitor",
+      "title": "视频监控 - 火情智能预警平台"
+    },
+    {
+      "name": "设备分组",
+      "file": "10-设备分组.png",
+      "status": "OK",
+      "url": "/device/deviceGroup",
+      "title": "设备分组 - 火情智能预警平台"
+    },
+    {
+      "name": "值班区域",
+      "file": "11-值班区域.png",
+      "status": "OK",
+      "url": "/duty/dutyArea",
+      "title": "值班区域 - 火情智能预警平台"
+    },
+    {
+      "name": "排班管理",
+      "file": "12-排班管理.png",
+      "status": "OK",
+      "url": "/duty/dutySchedule",
+      "title": "排班管理 - 火情智能预警平台"
+    },
+    {
+      "name": "值班记录",
+      "file": "13-值班记录.png",
+      "status": "OK",
+      "url": "/duty/dutyRecord",
+      "title": "值班记录 - 火情智能预警平台"
+    },
+    {
+      "name": "AI识别配置",
+      "file": "14-AI识别配置.png",
+      "status": "OK",
+      "url": "/fireRecognize/aiConfig",
+      "title": "AI识别配置 - 火情智能预警平台"
+    },
+    {
+      "name": "识别记录",
+      "file": "15-识别记录.png",
+      "status": "OK",
+      "url": "/fireRecognize/recognizeRecord",
+      "title": "识别记录 - 火情智能预警平台"
+    },
+    {
+      "name": "抽帧策略配置",
+      "file": "16-抽帧策略配置.png",
+      "status": "OK",
+      "url": "/fireRecognize/frameStrategy",
+      "title": "抽帧策略配置 - 火情智能预警平台"
+    },
+    {
+      "name": "抽帧调试",
+      "file": "17-抽帧调试.png",
+      "status": "OK",
+      "url": "/fireRecognize/frameGrab",
+      "title": "抽帧调试 - 火情智能预警平台"
+    },
+    {
+      "name": "运行监控",
+      "file": "18-运行监控.png",
+      "status": "OK",
+      "url": "/fireRecognize/frameMonitor",
+      "title": "运行监控 - 火情智能预警平台"
+    },
+    {
+      "name": "AI调用统计",
+      "file": "19-AI调用统计.png",
+      "status": "OK",
+      "url": "/fireRecognize/aiCallLog",
+      "title": "AI调用统计 - 火情智能预警平台"
+    },
+    {
+      "name": "通知渠道配置",
+      "file": "20-通知渠道配置.png",
+      "status": "OK",
+      "url": "/notify/notifyChannel",
+      "title": "通知渠道配置 - 火情智能预警平台"
+    },
+    {
+      "name": "通知规则配置",
+      "file": "21-通知规则配置.png",
+      "status": "OK",
+      "url": "/notify/notifyRule",
+      "title": "通知规则配置 - 火情智能预警平台"
+    },
+    {
+      "name": "通知发送记录",
+      "file": "22-通知发送记录.png",
+      "status": "OK",
+      "url": "/notify/notifyRecord",
+      "title": "通知发送记录 - 火情智能预警平台"
+    },
+    {
+      "name": "接口调用记录",
+      "file": "23-接口调用记录.png",
+      "status": "OK",
+      "url": "/integration/invokeLog",
+      "title": "接口调用记录 - 火情智能预警平台"
+    },
+    {
+      "name": "接口状态监控",
+      "file": "24-接口状态监控.png",
+      "status": "OK",
+      "url": "/integration/invokeStatus",
+      "title": "接口状态监控 - 火情智能预警平台"
+    }
+  ],
+  "consoleErrors": []
+}

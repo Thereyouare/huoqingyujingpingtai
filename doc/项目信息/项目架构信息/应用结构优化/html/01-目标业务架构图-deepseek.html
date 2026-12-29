@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>目标业务架构图 · 逻辑架构分层视图</title>
+<style>
+  :root{
+    --bg:#f4f7fb; --panel:#ffffff; --ink:#16202c; --ink-2:#33445c; --muted:#6b7c93;
+    --line:#d8e0ea; --line-2:#eef2f7;
+    --zone-app:#eef4fc; --zone-app-line:#2f6fb5;
+    --zone-biz:#fdf2e5; --zone-biz-line:#d98324;
+    --zone-data:#e6f4f6; --zone-data-line:#2a8a9a;
+    --zone-cross:#f3ecfb; --zone-cross-line:#8a5cd6;
+    --sync:#1f4e79; --async:#b26a00; --muted-line:#8ea0b6; --risk:#c0392b;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    font-size:15px; line-height:1.7; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1680px;margin:0 auto;padding:20px 18px 46px}
+  header.hero{
+    background:linear-gradient(135deg,#16324f 0%,#1f4e79 55%,#2a6ca8 100%);
+    color:#fff;border-radius:var(--radius);padding:24px 28px;box-shadow:0 10px 28px rgba(22,50,79,.18)
+  }
+  header.hero h1{margin:0 0 6px;font-size:25px;letter-spacing:.4px}
+  header.hero p{margin:0;color:#cfe0f2;font-size:14px}
+  header.hero p b{color:#ffd9a8}
+  .chips{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+  .chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:4px 12px;font-size:12.5px}
+  section.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;margin-top:18px;box-shadow:0 1px 3px rgba(22,32,44,.04)}
+  section.panel > h2{margin:0 0 4px;font-size:18px;color:var(--ink)}
+  section.panel > .hint{margin:0 0 14px;color:var(--muted);font-size:13px}
+  .legend{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+  .lg{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
+  .lg svg{display:block}
+  .svg-wrap{overflow-x:auto;border:1px solid var(--line-2);border-radius:10px;background:#fcfdff;padding:8px}
+  .svg-wrap svg{display:block;width:100%;min-width:1240px;height:auto}
+  .notes li{margin:6px 0}
+  .tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:999px;border:1px solid;margin-right:5px;white-space:nowrap}
+  .t-mgmt{color:#2f6fb5;border-color:#c3d8ee;background:#f2f7fd}
+  .t-collect{color:#2f9e6e;border-color:#bfe5d4;background:#f3fbf7}
+  .t-both{color:#b26a00;border-color:#f0d7ae;background:#fdf6ec}
+  .t-ext{color:#64748b;border-color:#d7dee8;background:#f7f9fc}
+  .t-risk{color:var(--risk);border-color:#f0c9c4;background:#fdf5f4}
+  footer{margin-top:22px;color:var(--muted);font-size:12.5px;text-align:center;line-height:1.9}
+  @media print{
+    body{background:#fff}
+    .svg-wrap{overflow:visible}
+    section.panel{break-inside:avoid;box-shadow:none}
+    header.hero{color:#000;background:#eef3f9;border:1px solid #ccc}
+    header.hero p{color:#333}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1>智能视觉火情预警平台 · 目标业务架构（逻辑架构分层视图）</h1>
+    <p>纵向分 <b>应用层 / 业务层 / 数据层</b>；业务层控制管理面按 <b>感知与策略 → 规则管理 → 控制与运行 → 事件与处置</b> 编组，消息队列居中，数据采集面按任务处理顺序展开。<b>本版先评审模块编组与整体布局，暂不表达连线关系。</b></p>
+    <div class="chips">
+      <span class="chip">本版聚焦：模块编组与阅读顺序</span>
+      <span class="chip">业务层三列：控制管理面 | 消息队列 | 数据采集面</span>
+      <span class="chip">使用入口的调度与消息入口已移入业务侧 · 感知与策略</span>
+      <span class="chip">感知与策略：设备接入和管理 → 调度与消息入口 → 通道抽帧策略</span>
+      <span class="chip">数据采集面：任务接收 → 抽帧任务执行 → 算法网关 → 算法调用</span>
+      <span class="chip">事件与处置：从左往右 算法结果消费 → 告警管理 → 通知与触达 → 工单与复核</span>
+      <span class="chip">控制管理面新增：算法网关 / 消息中枢 / 抽帧运行态观测 / 节点管理</span>
+      <span class="chip">规则管理：设备调度规则 / 文件管理规则 / 点位运行规则 / 告警规则定义 / 消息中心消费规则</span>
+      <span class="chip">节点管理：健康状态 · 运行任务数 · CPU · 内存</span>
+      <span class="chip">控制管理面 · 单体不扩容</span>
+      <span class="chip">数据采集面 · 弹性扩容</span>
+      <span class="chip">消息队列居中，两面通信枢纽</span>
+    </div>
+  </header>
+
+  <section class="panel">
+    <h2>图例与阅读方式</h2>
+    <p class="hint">最左侧竖排大字为三层归属；业务层左侧标签为能力编组，列内节点按服务面落位。本版已隐藏全部调用线与事件线，仅保留分组、顺序和业务语义，便于先确认整体布局。</p>
+    <div class="legend">
+      <span class="lg"><svg width="26" height="14"><rect x="2" y="2" width="22" height="10" rx="3" fill="#f7f9fc" stroke="#c6d2e0"/></svg>外部系统与通道</span>
+      <span class="lg"><svg width="26" height="14"><rect x="2" y="2" width="22" height="10" rx="3" fill="#eef4fc" stroke="#2f6fb5"/></svg>控制管理面</span>
+      <span class="lg"><svg width="26" height="14"><rect x="2" y="2" width="22" height="10" rx="3" fill="#e9f7f0" stroke="#2f9e6e"/></svg>数据采集面</span>
+      <span class="lg"><svg width="26" height="14"><rect x="2" y="2" width="22" height="10" rx="3" fill="#fdf2e5" stroke="#d98324"/></svg>消息队列 / 双侧共用</span>
+      <span class="lg"><svg width="26" height="14"><rect x="2" y="2" width="22" height="10" rx="3" fill="#fff7ec" stroke="#d98324" stroke-dasharray="4 2"/></svg>规则管理项</span>
+      <span class="lg"><svg width="26" height="14"><rect x="2" y="2" width="22" height="10" rx="3" fill="#fdf5f4" stroke="#c0392b"/></svg>容量瓶颈项</span>
+      <span class="lg"><svg width="30" height="16"><rect x="2" y="3" width="26" height="10" rx="3" fill="none" stroke="#2f9e6e" stroke-dasharray="4 3"/></svg>部署边界（采集集群）</span>
+      <span class="lg" style="color:#b26a00">连线本次暂不展示，待模块布局确认后单独补齐</span>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>视图 · 目标业务架构（模块布局版）</h2>
+    <p class="hint">阅读顺序：使用入口 → 业务控制管理面的“感知与策略” → 消息队列 → 数据采集面：任务接收 → 抽帧任务执行 → 算法网关 → 算法调用；事件与处置按从左往右呈现：算法结果消费 → 告警管理 → 通知与触达 → 工单与复核。</p>
+    <div class="svg-wrap">
+    <svg viewBox="0 0 1700 1350" role="img" aria-label="目标业务架构逻辑架构图（模块布局版）">
+      <defs>
+        <marker id="m-sync" markerWidth="10" markerHeight="10" refX="9" refY="3.2" orient="auto">
+          <path d="M0,0 L0,6.4 L9.4,3.2 z" fill="#1f4e79"/>
+        </marker>
+        <marker id="m-async" markerWidth="10" markerHeight="10" refX="9" refY="3.2" orient="auto">
+          <path d="M0,0 L0,6.4 L9.4,3.2 z" fill="#b26a00"/>
+        </marker>
+        <marker id="m-grey" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8.4,3 z" fill="#8ea0b6"/>
+        </marker>
+        <linearGradient id="g-band" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f7f9fc"/><stop offset="100%" stop-color="#eff3f8"/>
+        </linearGradient>
+      </defs>
+
+      <!-- ===== 层带背景 ===== -->
+      <g class="bands">
+        <rect x="146" y="58"   width="1514" height="104" rx="10" fill="url(#g-band)" stroke="#e3e9f1"/>
+        <rect x="146" y="190"  width="1514" height="104" rx="10" fill="url(#g-band)" stroke="#e3e9f1"/>
+        <rect x="146" y="322"  width="1514" height="608" rx="10" fill="url(#g-band)" stroke="#e3e9f1"/>
+        <rect x="146" y="954"  width="1514" height="132" rx="10" fill="url(#g-band)" stroke="#e3e9f1"/>
+        <rect x="146" y="1104" width="1514" height="120" rx="10" fill="url(#g-band)" stroke="#e3e9f1"/>
+      </g>
+
+      <!-- ===== 业务层三列（泳道） ===== -->
+      <g class="lanes">
+        <rect x="196"  y="332" width="868" height="588" rx="12" fill="#fdf6ec" stroke="#eccfa8" stroke-width="1.2"/>
+        <rect x="1092" y="332" width="238" height="588" rx="12" fill="#fdf6ec" stroke="#eccfa8" stroke-width="1.2"/>
+        <rect x="1346" y="332" width="314" height="588" rx="12" fill="#f0faf4" stroke="#a9d9bf" stroke-width="1.2"/>
+      </g>
+
+      <!-- ===== 左侧层色条 ===== -->
+      <g class="spine">
+        <rect x="8" y="58"   width="11" height="236" rx="5" fill="#2f6fb5"/>
+        <rect x="8" y="322"  width="11" height="608" rx="5" fill="#d98324"/>
+        <rect x="8" y="954"  width="11" height="132" rx="5" fill="#2a8a9a"/>
+        <rect x="8" y="1104" width="11" height="120" rx="5" fill="#8a5cd6"/>
+      </g>
+
+      <!-- ===== 左侧层名大字（竖排） ===== -->
+      <g class="layer-names">
+        <text class="layer-name" x="36" y="157" text-anchor="middle" fill="#2f6fb5">
+          <tspan x="36" dy="0">应</tspan><tspan x="36" dy="26">用</tspan><tspan x="36" dy="26">层</tspan>
+        </text>
+        <text class="layer-name" x="36" y="600" text-anchor="middle" fill="#d98324">
+          <tspan x="36" dy="0">业</tspan><tspan x="36" dy="26">务</tspan><tspan x="36" dy="26">层</tspan>
+        </text>
+        <text class="layer-name" x="36" y="996" text-anchor="middle" fill="#2a8a9a">
+          <tspan x="36" dy="0">数</tspan><tspan x="36" dy="26">据</tspan><tspan x="36" dy="26">层</tspan>
+        </text>
+        <text class="layer-name" x="36" y="1130" text-anchor="middle" fill="#8a5cd6">
+          <tspan x="36" dy="0">运</tspan><tspan x="36" dy="26">维</tspan><tspan x="36" dy="26">治</tspan><tspan x="36" dy="26">理</tspan>
+        </text>
+      </g>
+
+      <!-- ===== 应用层：带标签 ===== -->
+      <g class="band-labels">
+        <g><rect x="52" y="72" width="88" height="76" rx="8" fill="#eef4fc" stroke="#2f6fb5" stroke-width="1.3"/>
+          <text x="96" y="102" class="band-name" text-anchor="middle">使用入口</text>
+          <text x="96" y="124" class="band-sub" text-anchor="middle">应用层</text></g>
+      </g>
+
+      <!-- ===== 业务层：能力编组标签（自上而下四段） ===== -->
+      <g class="band-labels">
+        <g><rect x="52" y="394" width="88" height="124" rx="8" fill="#fdf2e5" stroke="#d98324" stroke-width="1.3"/>
+          <text x="96" y="446" class="band-name" text-anchor="middle">感知与策略</text>
+          <text x="96" y="468" class="band-sub" text-anchor="middle">业务层</text></g>
+        <g><rect x="52" y="522" width="88" height="124" rx="8" fill="#fdf2e5" stroke="#d98324" stroke-width="1.3"/>
+          <text x="96" y="574" class="band-name" text-anchor="middle">规则管理</text>
+          <text x="96" y="596" class="band-sub" text-anchor="middle">业务层</text></g>
+        <g><rect x="52" y="650" width="88" height="124" rx="8" fill="#fdf2e5" stroke="#d98324" stroke-width="1.3"/>
+          <text x="96" y="702" class="band-name" text-anchor="middle">控制与运行</text>
+          <text x="96" y="724" class="band-sub" text-anchor="middle">业务层</text></g>
+        <g><rect x="52" y="778" width="88" height="124" rx="8" fill="#fdf2e5" stroke="#d98324" stroke-width="1.3"/>
+          <text x="96" y="830" class="band-name" text-anchor="middle">事件与处置</text>
+          <text x="96" y="852" class="band-sub" text-anchor="middle">业务层</text></g>
+      </g>
+
+      <!-- ===== 数据层 / 横切：带标签 ===== -->
+      <g class="band-labels">
+        <g><rect x="52" y="968" width="88" height="104" rx="8" fill="#e6f4f6" stroke="#2a8a9a" stroke-width="1.3"/>
+          <text x="96" y="1008" class="band-name" text-anchor="middle">数据存储</text>
+          <text x="96" y="1030" class="band-sub" text-anchor="middle">数据层</text></g>
+        <g><rect x="52" y="1118" width="88" height="92" rx="8" fill="#f3ecfb" stroke="#8a5cd6" stroke-width="1.3"/>
+          <text x="96" y="1150" class="band-name" text-anchor="middle">运维治理</text>
+          <text x="96" y="1172" class="band-sub" text-anchor="middle">横切贯穿</text></g>
+      </g>
+
+      <!-- ===== 应用层：使用入口 ===== -->
+      <g class="nodes">
+        <g><rect x="210" y="72" width="430" height="76" rx="9" class="n-mgmt"/><text x="425" y="100" class="n-title">PC 管理控制台</text><text x="425" y="120" class="n-sub">监测 · 策略 · 工单 · 复核</text><text x="425" y="138" class="n-tag">控制管理面 · 单体部署</text></g>
+        <g><rect x="1130" y="72" width="430" height="76" rx="9" class="n-mgmt"/><text x="1345" y="100" class="n-title">指挥大屏</text><text x="1345" y="120" class="n-sub">态势总览 · 热力 · 处置进度</text><text x="1345" y="138" class="n-tag">控制管理面 · 单体部署</text></g>
+      </g>
+
+      <!-- ===== 业务层 · 列1 控制管理面 ===== -->
+      <g class="lane-heads">
+        <text x="220" y="362" class="lane-title" fill="#b26a00">控制管理面</text>
+        <text x="220" y="380" class="lane-sub">单体部署 · 感知、策略、运行控制与处置编排</text>
+      </g>
+      <g class="nodes">
+        <!-- 01 感知与策略：严格按业务顺序横排 -->
+        <text x="220" y="400" class="section-caption">01 · 感知与策略</text>
+        <text x="1044" y="400" class="section-hint" text-anchor="end">设备接入和管理 → 调度与消息入口 → 通道抽帧策略 → 任务投放至消息队列</text>
+        <g><rect x="220" y="412" width="262" height="84" rx="9" class="n-mgmt"/><text x="351" y="438" class="n-title">设备接入和管理</text><text x="351" y="460" class="n-sub">设备分组 · 视频云绑定 · 在线状态</text><text x="351" y="482" class="n-tag">控制管理面 · 单体部署</text></g>
+        <g><rect x="499" y="412" width="262" height="84" rx="9" class="n-mgmt"/><text x="630" y="438" class="n-title">调度与消息入口</text><text x="630" y="460" class="n-sub">定时触发 · 任务投递 · 再平衡</text><text x="630" y="482" class="n-tag">控制管理面 · 感知策略</text></g>
+        <g><rect x="778" y="412" width="262" height="84" rx="9" class="n-mgmt"/><text x="909" y="438" class="n-title">通道抽帧策略</text><text x="909" y="460" class="n-sub">间隔 · 张数 · 时段 · 优先级</text><text x="909" y="482" class="n-tag">控制管理面 · 单体部署</text></g>
+        <line x1="220" y1="512" x2="1044" y2="512" class="section-divider"/>
+
+        <!-- 02 规则管理 -->
+        <text x="220" y="528" class="section-caption">02 · 规则管理</text>
+        <text x="1044" y="528" class="section-hint" text-anchor="end">设备调度 / 文件管理 / 点位运行 / 告警规则 / 消息消费</text>
+        <g><rect x="220" y="540" width="155" height="98" rx="9" class="n-rule"/><text x="297" y="566" class="n-title-sm">设备调度规则</text><text x="297" y="586" class="n-sub-sm">设备分组 · 抽帧定义</text><text x="297" y="604" class="n-sub-sm">按组绑定抽帧服务器</text><text x="297" y="626" class="n-tag">调度规则</text></g>
+        <g><rect x="387" y="540" width="155" height="98" rx="9" class="n-rule"/><text x="464" y="566" class="n-title-sm">文件管理规则</text><text x="464" y="586" class="n-sub-sm">文件归档 · 范围与路径</text><text x="464" y="604" class="n-sub-sm">留存周期 · 过期清理</text><text x="464" y="626" class="n-tag">归档规则</text></g>
+        <g><rect x="554" y="540" width="155" height="98" rx="9" class="n-rule"/><text x="631" y="566" class="n-title-sm">点位运行规则</text><text x="631" y="586" class="n-sub-sm">CPU / 内存临界 → 工单</text><text x="631" y="604" class="n-sub-sm">是否继续消费 / 执行</text><text x="631" y="626" class="n-tag">运行阈值规则</text></g>
+        <g><rect x="721" y="540" width="155" height="98" rx="9" class="n-rule"/><text x="798" y="566" class="n-title-sm">告警规则定义</text><text x="798" y="586" class="n-sub-sm">告警事件 → 触达方式</text><text x="798" y="604" class="n-sub-sm">生成工单 · 去重</text><text x="798" y="626" class="n-tag">告警 / 触达 / 去重</text></g>
+        <g><rect x="888" y="540" width="155" height="98" rx="9" class="n-rule"/><text x="965" y="566" class="n-title-sm">消息中心消费规则</text><text x="965" y="586" class="n-sub-sm">创建消费管道 · 绑定服务器</text><text x="965" y="604" class="n-sub-sm">组内重投 · 队列预警</text><text x="965" y="626" class="n-tag">消费规则</text></g>
+        <line x1="220" y1="640" x2="1044" y2="640" class="section-divider"/>
+
+        <!-- 03 控制与运行 -->
+        <text x="220" y="656" class="section-caption">03 · 控制与运行</text>
+        <text x="1044" y="656" class="section-hint" text-anchor="end">算法网关 / 消息中枢 / 抽帧运行态观测 / 节点管理</text>
+        <g><rect x="220" y="668" width="194" height="84" rx="9" class="n-mgmt"/><text x="317" y="692" class="n-title-sm">算法网关</text><text x="317" y="712" class="n-sub-sm">算法目录 · 三维路由</text><text x="317" y="730" class="n-sub-sm">熔断降级 · 配额校验</text><text x="317" y="744" class="n-tag">控制管理面 · 单体部署</text></g>
+        <g><rect x="426" y="668" width="194" height="84" rx="9" class="n-mgmt"/><text x="523" y="692" class="n-title-sm">消息中枢</text><text x="523" y="712" class="n-sub-sm">队列状态 · 堆积监控</text><text x="523" y="730" class="n-sub-sm">消费位点 · 运行观察</text><text x="523" y="744" class="n-tag">监控与观察</text></g>
+        <g><rect x="632" y="668" width="194" height="84" rx="9" class="n-both"/><text x="729" y="692" class="n-title-sm">抽帧运行态观测</text><text x="729" y="712" class="n-sub-sm">运行 / 完成 / 失败</text><text x="729" y="730" class="n-sub-sm">节点负载 · 水位</text><text x="729" y="744" class="n-tag">双侧共用 · 观测能力</text></g>
+        <g><rect x="838" y="668" width="206" height="84" rx="9" class="n-both"/><text x="941" y="692" class="n-title-sm">节点管理</text><text x="941" y="712" class="n-sub-sm">健康状态 · 运行任务数</text><text x="941" y="730" class="n-sub-sm">CPU 使用率 · 内存使用率</text><text x="941" y="744" class="n-tag">监控与观察</text></g>
+        <line x1="220" y1="768" x2="1044" y2="768" class="section-divider"/>
+
+        <!-- 04 事件与处置：从左往右阅读 -->
+        <text x="220" y="784" class="section-caption">04 · 事件与处置</text>
+        <text x="1044" y="784" class="section-hint" text-anchor="end">阅读方向：从左往右　算法结果消费 → 告警管理 → 通知与触达 → 工单与复核</text>
+        <g><rect x="220" y="796" width="194" height="96" rx="9" class="n-mgmt"/><text x="317" y="824" class="n-title-sm">算法结果消费</text><text x="317" y="844" class="n-sub-sm">消费识别结果 · 事件判定</text><text x="317" y="870" class="n-tag">事件入口</text></g>
+        <g><rect x="426" y="796" width="194" height="96" rx="9" class="n-mgmt"/><text x="523" y="824" class="n-title-sm">告警管理</text><text x="523" y="844" class="n-sub-sm">窗口提取 · 置信度 · 去重</text><text x="523" y="870" class="n-tag">告警判定</text></g>
+        <g><rect x="632" y="796" width="194" height="96" rx="9" class="n-mgmt"/><text x="729" y="824" class="n-title-sm">通知与触达</text><text x="729" y="844" class="n-sub-sm">站内消息 · 对讲 · 工单通知</text><text x="729" y="870" class="n-tag">消息触达</text></g>
+        <g><rect x="838" y="796" width="206" height="96" rx="9" class="n-mgmt"/><text x="941" y="824" class="n-title-sm">工单与复核</text><text x="941" y="844" class="n-sub-sm">派单 · 复核 · 留痕 · 闭环归档</text><text x="941" y="870" class="n-tag">处置闭环</text></g>
+      </g>
+
+      <!-- ===== 业务层 · 列2 消息队列 ===== -->
+      <g class="lane-heads">
+        <text x="1110" y="362" class="lane-title" fill="#b26a00">消息队列</text>
+        <text x="1110" y="380" class="lane-sub">两面唯一异步通信枢纽</text>
+      </g>
+      <g class="nodes">
+        <g><rect x="1110" y="416" width="190" height="84" rx="9" class="n-both"/><text x="1205" y="446" class="n-title-sm">消息丢入（生产）</text><text x="1205" y="468" class="n-sub-sm">任务与识别结果统一入队</text><text x="1205" y="488" class="n-tag">生产端</text></g>
+        <g><rect x="1110" y="529" width="190" height="110" rx="9" class="n-both"/><text x="1205" y="559" class="n-title-sm">抽帧队列</text><text x="1205" y="581" class="n-sub-sm">承载抽帧任务</text><text x="1205" y="599" class="n-sub-sm">供数据采集面领取</text><text x="1205" y="621" class="n-tag">抽帧任务</text></g>
+        <g><rect x="1110" y="668" width="190" height="110" rx="9" class="n-both"/><text x="1205" y="698" class="n-title-sm">算法识别队列</text><text x="1205" y="720" class="n-sub-sm">承接算法识别结果</text><text x="1205" y="738" class="n-sub-sm">供事件判定消费</text><text x="1205" y="760" class="n-tag">识别结果</text></g>
+        <g><rect x="1110" y="808" width="190" height="84" rx="9" class="n-both"/><text x="1205" y="838" class="n-title-sm">消息消费（消费）</text><text x="1205" y="860" class="n-sub-sm">消费组领取 · 位点确认</text><text x="1205" y="880" class="n-tag">消费端</text></g>
+      </g>
+
+      <!-- ===== 业务层 · 列3 数据采集面 ===== -->
+      <g class="lane-heads">
+        <text x="1364" y="362" class="lane-title" fill="#2f9e6e">数据采集面</text>
+        <text x="1364" y="380" class="lane-sub">独立部署 · 弹性扩容 · 按序处理任务</text>
+      </g>
+      <g class="nodes">
+        <g><rect x="1364" y="416" width="278" height="96" rx="9" class="n-collect"/><text x="1626" y="434" class="step-no" text-anchor="end">01</text><text x="1503" y="446" class="n-title-sm">任务接收</text><text x="1503" y="468" class="n-sub-sm">从抽帧队列领取任务</text><text x="1503" y="490" class="n-tag">数据采集面 · 弹性扩容</text></g>
+        <g><rect x="1364" y="543" width="278" height="96" rx="9" class="n-hot"/><text x="1626" y="561" class="step-no" text-anchor="end">02</text><text x="1503" y="573" class="n-title-sm">抽帧任务执行</text><text x="1503" y="595" class="n-sub-sm">分片拉流 · 解码 · 帧缓冲丢弃</text><text x="1503" y="617" class="n-tag">容量瓶颈 · 弹性执行</text></g>
+        <g><rect x="1364" y="670" width="278" height="96" rx="9" class="n-collect"/><text x="1626" y="688" class="step-no" text-anchor="end">03</text><text x="1503" y="700" class="n-title-sm">算法网关</text><text x="1503" y="722" class="n-sub-sm">算法目录 · 三维路由 · 熔断降级</text><text x="1503" y="744" class="n-tag">算法接入与路由</text></g>
+        <g><rect x="1364" y="796" width="278" height="96" rx="9" class="n-collect"/><text x="1626" y="814" class="step-no" text-anchor="end">04</text><text x="1503" y="826" class="n-title-sm">算法调用</text><text x="1503" y="848" class="n-sub-sm">AI 推理执行 · 超时重试 · 结果回传</text><text x="1503" y="870" class="n-tag">数据采集面 · 算法调用</text></g>
+      </g>
+
+      <!-- ===== 部署边界：数据采集面 ===== -->
+      <g class="zones">
+        <rect x="1354" y="404" width="296" height="496" rx="10" fill="none" stroke="#2f9e6e" stroke-width="1.6" stroke-dasharray="7 5"/>
+        <text x="1364" y="906" class="zone-label" fill="#2f9e6e">数据采集面 · 独立部署</text>
+      </g>
+
+      <!-- ===== 数据层 ===== -->
+      <g class="nodes">
+        <g><rect x="210" y="968" width="318" height="104" rx="9" class="n-mgmt"/><text x="369" y="998" class="n-title">业务数据库 MySQL</text><text x="369" y="1020" class="n-sub">策略 · 场景 · 算法 · 告警 · 工单</text><text x="369" y="1042" class="n-tag">控制管理面 · 单体部署</text></g>
+        <g><rect x="554" y="968" width="318" height="104" rx="9" class="n-collect"/><text x="713" y="998" class="n-title">对象存储</text><text x="713" y="1020" class="n-sub">抽帧图 · 视频片段 · 样本数据集</text><text x="713" y="1042" class="n-tag">数据采集面 · 弹性扩容</text></g>
+        <g><rect x="898" y="968" width="318" height="104" rx="9" class="n-both"/><text x="1057" y="998" class="n-title">缓存</text><text x="1057" y="1020" class="n-sub">运行态计数 · 分片映射 · 限流令牌</text><text x="1057" y="1042" class="n-tag">双侧共用 · 中间件能力</text></g>
+        <g><rect x="1242" y="968" width="318" height="104" rx="9" class="n-mgmt"/><text x="1401" y="998" class="n-title">日志与追踪</text><text x="1401" y="1020" class="n-sub">操作日志 · 集成日志 · 消费位点</text><text x="1401" y="1042" class="n-tag">控制管理面 · 单体部署</text></g>
+      </g>
+
+      <!-- ===== 运维治理 ===== -->
+      <g class="nodes">
+        <g><rect x="210" y="1118" width="318" height="92" rx="9" class="n-mgmt"/><text x="369" y="1146" class="n-title">用户与权限</text><text x="369" y="1168" class="n-sub">账号 · 角色 · 菜单 · 数据权限</text><text x="369" y="1190" class="n-tag">控制管理面 · 单体部署</text></g>
+        <g><rect x="554" y="1118" width="318" height="92" rx="9" class="n-mgmt"/><text x="713" y="1146" class="n-title">字典与参数</text><text x="713" y="1168" class="n-sub">业务字典 · 系统参数 · 全局默认值</text><text x="713" y="1190" class="n-tag">控制管理面 · 单体部署</text></g>
+        <g><rect x="898" y="1118" width="318" height="92" rx="9" class="n-mgmt"/><text x="1057" y="1146" class="n-title">操作与集成审计</text><text x="1057" y="1168" class="n-sub">登录 / 操作日志 · 外部接口归因</text><text x="1057" y="1190" class="n-tag">控制管理面 · 单体部署</text></g>
+        <g><rect x="1242" y="1118" width="318" height="92" rx="9" class="n-both"/><text x="1401" y="1146" class="n-title">容量与成本巡检</text><text x="1401" y="1168" class="n-sub">水位 · 配额 · 成本敏感度</text><text x="1401" y="1190" class="n-tag">双侧共用 · 观测能力</text></g>
+      </g>
+
+      <!-- ===== 关键约束 ===== -->
+      <g class="notes-svg">
+        <rect x="146" y="1240" width="1514" height="90" rx="10" fill="#fbfcfe" stroke="#dde5ee" stroke-dasharray="3 3"/>
+        <text x="162" y="1262" class="note-title">关键约束（设计评审检查项）</text>
+        <text x="162" y="1284" class="note-line">① 用户路径同步，后台链路全异步</text>
+        <text x="162" y="1302" class="note-line">② 同一通道串行，跨通道并行</text>
+        <text x="162" y="1320" class="note-line">③ 队列是两面唯一异步通信枢纽</text>
+        <text x="486" y="1284" class="note-line">④ 数据采集面为唯一弹性扩容主体</text>
+        <text x="486" y="1302" class="note-line">⑤ 节点并发 = 本地上限 ∩ 分配器配额</text>
+        <text x="486" y="1320" class="note-line">⑥ 点位运行规则：预警 → 工单 → 是否续跑</text>
+        <text x="826" y="1284" class="note-line">⑦ 分片再平衡 + 双拉保护</text>
+        <text x="826" y="1302" class="note-line">⑧ 单通道互斥锁，防重复抽帧</text>
+        <text x="826" y="1320" class="note-line">⑨ 告警窗口提取，延迟上限 = 一个周期</text>
+        <text x="1166" y="1284" class="note-line">⑩ 事件与处置从左往右阅读</text>
+        <text x="1166" y="1302" class="note-line">⑪ 本次仅评审模块编组与顺序</text>
+        <text x="1166" y="1320" class="note-line">⑫ 帧体走对象存储，业务库只存引用</text>
+      </g>
+    </svg>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>模块与服务归属对照</h2>
+    <p class="hint">业务层三列即三个服务面；控制管理面按“感知与策略、规则管理、控制与运行、事件与处置”四段编组，数据采集面按任务处理顺序展开。下表为每个模块的服务归属与扩展方式速查。</p>
+    <ul class="notes">
+      <li><span class="tag t-mgmt">控制管理面</span><b>感知与策略</b>：设备接入和管理、调度与消息入口、通道抽帧策略；<b>规则管理</b>：设备调度规则、文件管理规则、点位运行规则、告警规则定义、消息中心消费规则；<b>控制与运行</b>：算法网关、消息中枢、抽帧运行态观测、节点管理；<b>事件与处置</b>：算法结果消费、告警管理、通知与触达、工单与复核；另含用户与权限、字典与参数、操作与集成审计、业务数据库 MySQL、日志与追踪、PC 管理控制台、移动端 / 小程序、指挥大屏 —— <b>单体部署，不做弹性扩容</b>，承载策略编排、规则管理与算法结果消费→告警→通知→工单的处置链路。</li>
+      <li><span class="tag t-collect">数据采集面</span>任务接收 → 抽帧任务执行 → 算法网关 → 算法调用；另含对象存储 —— <b>独立部署的抽帧集群，按路数弹性扩容</b>，承载全部高负载能力，是唯一的容量瓶颈。</li>
+      <li><span class="tag t-both">消息与观测</span>消息丢入（生产）→ 抽帧队列 / 算法识别队列 → 消息消费（消费）；另含缓存、抽帧运行态观测、容量与成本巡检 —— <b>中间件与观测级能力</b>；消息队列位于三列中间，是控制管理面与数据采集面之间的唯一异步通信枢纽。点位运行规则在负载越线时生成工单，并决定是否继续消费消息和执行任务。</li>
+      <li><span class="tag t-ext">外部系统</span>摄像头 / 视频云 —— <b>平台外的不由本系统部署</b>，仅通过接口对接。</li>
+      <li><span class="tag t-risk">注意</span>抽帧执行集群是唯一随路数线性增长的组件；其余模块负载平稳。因此弹性扩容只需解决采集面 —— 消息队列把调度侧与执行侧彻底解耦，使调度耗时与通道数无关。</li>
+    </ul>
+  </section>
+
+  <footer>
+    智能视觉火情预警平台 · 目标业务架构（逻辑架构分层视图）· 配套《应用结构优化方案》4.1 / 5.1~5.10 与《抽帧并发与控制设计方案》第三、四章<br>
+    本图仅表达业务能力组织与服务归属；容量数值为基线估算，须经压测与现场参数确认后固化。
+  </footer>
+
+</div>
+
+<style>
+  /* SVG 内联样式 */
+  svg .n-ext{fill:#f7f9fc;stroke:#c6d2e0;stroke-width:1.4}
+  svg .n-mgmt{fill:#eef4fc;stroke:#2f6fb5;stroke-width:1.4}
+  svg .n-collect{fill:#e9f7f0;stroke:#2f9e6e;stroke-width:1.4}
+  svg .n-both{fill:#fdf2e5;stroke:#d98324;stroke-width:1.4}
+  svg .n-hot{fill:#fdf5f4;stroke:#c0392b;stroke-width:1.8}
+  svg .n-rule{fill:#fff7ec;stroke:#d98324;stroke-width:1.6;stroke-dasharray:6 3}
+  svg .n-title{font-size:15px;font-weight:600;fill:#16202c;text-anchor:middle}
+  svg .n-title-sm{font-size:13.5px;font-weight:600;fill:#16202c;text-anchor:middle}
+  svg .n-title-lg{font-size:16.5px;font-weight:700;fill:#16202c;text-anchor:middle}
+  svg .n-sub{font-size:11.5px;fill:#5b6b7f;text-anchor:middle}
+  svg .n-sub-sm{font-size:10.5px;fill:#5b6b7f;text-anchor:middle}
+  svg .n-tag{font-size:10.5px;fill:#8496a8;text-anchor:middle}
+  svg .layer-name{font-size:24px;font-weight:700;letter-spacing:1px}
+  svg .band-name{font-size:12.5px;font-weight:700;fill:#33445c;text-anchor:middle}
+  svg .band-sub{font-size:10px;fill:#8496a8;text-anchor:middle}
+  svg .lane-title{font-size:15px;font-weight:700}
+  svg .lane-sub{font-size:10.5px;fill:#8496a8}
+  svg .zone-label{font-size:11px;font-weight:600}
+  svg .section-caption{font-size:12.5px;font-weight:700;fill:#8a5a1f}
+  svg .section-hint{font-size:10.5px;fill:#8a6f52}
+  svg .section-divider{stroke:#ead4b8;stroke-width:1;stroke-dasharray:4 4}
+  svg .step-no{font-size:10px;font-weight:700;fill:#2f9e6e}
+  svg .lane-note{font-size:10.5px;fill:#9b7a52}
+  svg .note-title{font-size:12.5px;font-weight:700;fill:#16202c}
+  svg .note-line{font-size:11.5px;fill:#5b6b7f}
+  svg .e-sync{fill:none;stroke:#1f4e79;stroke-width:2;marker-end:url(#m-sync)}
+  svg .e-async{fill:none;stroke:#b26a00;stroke-width:2;stroke-dasharray:6 4;marker-end:url(#m-async)}
+  /* 断线让位段：仅做让位，不绘制箭头 */
+  svg .e-async-let{fill:none;stroke:#b26a00;stroke-width:2;stroke-dasharray:6 4}
+  svg .e-grey-line{fill:none;stroke:#8ea0b6;stroke-width:1.6;stroke-dasharray:3 3;marker-end:url(#m-grey)}
+  svg .e-label{font-size:11.5px;fill:#5b6b7f;paint-order:stroke;stroke:#fcfdff;stroke-width:3.5px;stroke-linejoin:round}
+  svg .e-label-sm{font-size:10.5px;fill:#8496a8;paint-order:stroke;stroke:#fcfdff;stroke-width:3px;stroke-linejoin:round}
+</style>
+</body>
+</html>

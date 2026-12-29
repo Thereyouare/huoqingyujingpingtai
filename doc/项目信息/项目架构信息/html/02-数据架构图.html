@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>数据架构图 · 智能视觉火情预警平台</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{width:1600px;background:#EFF3F7;color:#1B2534;
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;-webkit-font-smoothing:antialiased}
+  .page{padding:30px 34px 34px}
+  .hd{background:linear-gradient(100deg,#1D3557 0%,#2C4A73 55%,#457B9D 100%);
+    border-radius:12px;padding:24px 30px;color:#fff;position:relative;overflow:hidden}
+  .hd::after{content:"";position:absolute;right:-60px;top:-80px;width:300px;height:300px;border-radius:50%;
+    background:radial-gradient(circle,rgba(232,57,70,.5),rgba(232,57,70,0) 68%)}
+  .hd h1{font-size:30px;letter-spacing:1.6px;font-weight:700}
+  .hd h1 span{font-size:15px;font-weight:400;opacity:.8;letter-spacing:.6px;margin-left:12px}
+  .hd .q{margin-top:10px;font-size:15px;color:#CFE0EE}
+  .hd .q b{color:#FFC9C4;font-weight:600}
+  .sec{margin-top:22px}
+  .sec-hd{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .sec-hd b{font-size:16.5px;letter-spacing:1.2px}
+  .sec-hd em{font-style:normal;font-size:11.5px;color:#457B9D;background:#E3EDF4;padding:3px 9px;border-radius:4px}
+  .sec-hd .line{flex:1;height:1px;background:linear-gradient(90deg,#C6D4E0,transparent)}
+
+  /* 数据链路 */
+  .chain{display:flex;align-items:stretch;gap:0}
+  .layer{flex:1;background:#fff;border:1px solid #DEE6EE;border-radius:10px;overflow:hidden}
+  .layer .lh{padding:9px 13px;color:#fff}
+  .layer .lh .t{font-size:14px;font-weight:700;letter-spacing:.8px}
+  .layer .lh .e{font-size:10px;opacity:.75;letter-spacing:.4px}
+  .layer .lb{padding:11px 13px}
+  .layer .lb div{font-size:12.2px;color:#4F6073;padding:4px 0;line-height:1.5}
+  .layer .lb div b{color:#1D3557;font-weight:600}
+  .sep{flex:0 0 26px;display:flex;align-items:center;justify-content:center;color:#E63946;font-size:15px;font-weight:700}
+
+  /* 主题域 */
+  .doms{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+  .dom{background:#fff;border:1px solid #DEE6EE;border-radius:9px;padding:13px 15px;border-top:3px solid #457B9D}
+  .dom.d2{border-top-color:#2A6F97}.dom.d3{border-top-color:#F77F00}
+  .dom.d4{border-top-color:#E63946}.dom.d5{border-top-color:#7A9E9F}.dom.d6{border-top-color:#3D4A5C}
+  .dom .t{font-size:14.5px;font-weight:700;color:#1D3557;display:flex;justify-content:space-between;align-items:baseline}
+  .dom .t em{font-style:normal;font-size:10.5px;color:#A6B4C1;font-family:"Consolas",monospace;font-weight:400}
+  .dom .tbs{margin-top:9px;display:flex;flex-wrap:wrap;gap:5px}
+  .tb{font-family:"Consolas","Courier New",monospace;font-size:11.2px;color:#B3341F;background:#FDECEA;border:1px solid #F6D3CE;padding:2px 7px;border-radius:4px}
+  .tb.sys{color:#2C4A73;background:#E9F0F6;border-color:#D2E0EC}
+
+  /* 数据流 */
+  .flows{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+  .fl{background:#fff;border:1px solid #DEE6EE;border-radius:9px;padding:13px 15px}
+  .fl .t{font-size:14px;font-weight:700;color:#1D3557}
+  .fl .path{margin-top:9px;font-size:11.8px;color:#4F6073;line-height:1.9}
+  .fl .path span{color:#B3341F;font-weight:600}
+  .fl .path i{font-style:normal;color:#93A3B3;margin:0 4px}
+
+  /* 分布与治理 */
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .box{background:#fff;border:1px solid #DEE6EE;border-radius:10px;padding:14px 16px}
+  .box .bt{font-size:14.5px;font-weight:700;color:#1D3557;margin-bottom:11px;display:flex;align-items:center;gap:8px}
+  .box .bt i{font-style:normal;width:4px;height:14px;background:#E63946;border-radius:2px;display:inline-block}
+  .kv{display:flex;gap:10px;margin-bottom:8px;align-items:flex-start}
+  .kv .k{flex:0 0 122px;font-size:12.5px;font-weight:600;color:#1D3557;background:#F4F8FB;border:1px solid #DCE6EF;border-radius:6px;padding:7px 10px}
+  .kv .v{flex:1;font-size:12px;color:#6B7A8B;line-height:1.65;padding-top:2px}
+  .kv .v b{color:#1D3557;font-weight:600}
+  .foot{margin-top:20px;text-align:center;font-size:11.5px;color:#8FA0B0;border-top:1px dashed #CFD9E3;padding-top:12px}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hd">
+    <h1>智能视觉火情预警平台 · 数据架构<span>DATA ARCHITECTURE</span></h1>
+    <div class="q">解决 <b>“数据怎么管、怎么流”</b> 的问题 —— 把业务语言转化为标准化的数据模型，规划数据分布与治理，打破数据孤岛</div>
+  </div>
+
+  <!-- 数据流转链路 -->
+  <div class="sec">
+    <div class="sec-hd"><b>一、数据流转链路</b><em>从哪来 → 到哪去</em><div class="line"></div></div>
+    <div class="chain">
+      <div class="layer">
+        <div class="lh" style="background:#1D3557"><div class="t">数据源</div><div class="e">SOURCE</div></div>
+        <div class="lb"><div><b>RTSP 摄像头</b> 视频流</div><div><b>外部 AI 平台</b> 识别响应</div><div><b>人工操作</b> 录入与审核</div></div>
+      </div>
+      <div class="sep">▶</div>
+      <div class="layer">
+        <div class="lh" style="background:#2A6F97"><div class="t">数据采集</div><div class="e">COLLECTION</div></div>
+        <div class="lb"><div><b>抽帧采集</b> 定时截帧</div><div><b>AI 调用采集</b> 结果与耗时</div><div><b>埋点采集</b> 对接日志 AOP</div></div>
+      </div>
+      <div class="sep">▶</div>
+      <div class="layer">
+        <div class="lh" style="background:#457B9D"><div class="t">数据存储</div><div class="e">STORAGE</div></div>
+        <div class="lb"><div><b>MySQL</b> 业务与系统表</div><div><b>Redis</b> 缓存与锁</div><div><b>OSS / 磁盘</b> 图片与凭证</div></div>
+      </div>
+      <div class="sep">▶</div>
+      <div class="layer">
+        <div class="lh" style="background:#5C8FB0"><div class="t">数据服务</div><div class="e">SERVICE</div></div>
+        <div class="lb"><div><b>DAO 查询</b> 统一构建</div><div><b>统计聚合</b> 趋势与报表</div><div><b>实时推送</b> SSE / WebSocket</div></div>
+      </div>
+      <div class="sep">▶</div>
+      <div class="layer">
+        <div class="lh" style="background:#E63946"><div class="t">数据应用</div><div class="e">APPLICATION</div></div>
+        <div class="lb"><div><b>指挥大屏</b> 态势与趋势</div><div><b>审核工作台</b> 工单处理</div><div><b>管理后台</b> 配置与运维</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 数据主题域 -->
+  <div class="sec">
+    <div class="sec-hd"><b>二、数据主题域</b><em>标准化的数据模型</em><div class="line"></div></div>
+    <div class="doms">
+      <div class="dom d1">
+        <div class="t">设备与通道域<em>business.device</em></div>
+        <div class="tbs"><span class="tb">b_device_info</span><span class="tb">b_device_group</span><span class="tb">b_device_group_item</span></div>
+      </div>
+      <div class="dom d2">
+        <div class="t">抽帧与识别域<em>business.fire</em></div>
+        <div class="tbs"><span class="tb">b_frame_grab_record</span><span class="tb">b_frame_strategy</span><span class="tb">b_ai_config</span><span class="tb">b_ai_call_log</span></div>
+      </div>
+      <div class="dom d3">
+        <div class="t">告警与工单域<em>business.workorder</em></div>
+        <div class="tbs"><span class="tb">b_alarm_rule</span><span class="tb">b_alarm_ticket</span><span class="tb">b_work_order</span><span class="tb">b_ticket_disposal</span></div>
+      </div>
+      <div class="dom d4">
+        <div class="t">值班与协同域<em>business.duty</em></div>
+        <div class="tbs"><span class="tb">b_duty_area</span><span class="tb">b_duty_shift</span><span class="tb">b_duty_schedule</span><span class="tb">b_duty_handover</span></div>
+      </div>
+      <div class="dom d5">
+        <div class="t">通知与集成域<em>notify / integrationlog</em></div>
+        <div class="tbs"><span class="tb">b_notify_channel</span><span class="tb">b_notify_rule</span><span class="tb">b_notify_record</span><span class="tb">b_integration_log</span></div>
+      </div>
+      <div class="dom d6">
+        <div class="t">平台与系统域<em>base / ruoyi-system</em></div>
+        <div class="tbs"><span class="tb sys">sys_user</span><span class="tb sys">sys_role</span><span class="tb sys">sys_menu</span><span class="tb sys">sys_config</span><span class="tb sys">sys_dict_data</span><span class="tb sys">sys_oper_log</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主数据流 -->
+  <div class="sec">
+    <div class="sec-hd"><b>三、三条主数据流</b><em>数据怎么流</em><div class="line"></div></div>
+    <div class="flows">
+      <div class="fl">
+        <div class="t">通道数据流</div>
+        <div class="path">设备档案 <i>→</i> 抽帧记录 <i>→</i> AI 调用日志 <span>（秒级高频）</span></div>
+      </div>
+      <div class="fl">
+        <div class="t">告警数据流</div>
+        <div class="path">告警记录 <i>→</i> 工单 <i>→</i> 处置记录 <span>（闭环）</span></div>
+      </div>
+      <div class="fl">
+        <div class="t">审计数据流</div>
+        <div class="path">操作日志 <i>→</i> 登录日志 <i>→</i> 对接日志 <span>（可追溯）</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 分布与治理 -->
+  <div class="sec">
+    <div class="sec-hd"><b>四、数据分布与治理</b><em>存哪 · 怎么管</em><div class="line"></div></div>
+    <div class="two">
+      <div class="box">
+        <div class="bt"><i></i>数据分布</div>
+        <div class="kv"><div class="k">业务主库</div><div class="v">MySQL <b>intelligent_fire_warning</b>，承载全部业务表与系统表</div></div>
+        <div class="kv"><div class="k">只读从库</div><div class="v">MySQL <b>ryplus_uni</b>，读写分离，报表与大屏查询走从库</div></div>
+        <div class="kv"><div class="k">缓存与锁</div><div class="v">Redis 承载会话、字典缓存、分布式锁与限流计数</div></div>
+        <div class="kv"><div class="k">非结构化</div><div class="v">OSS 对象存储保存现场图片与处置凭证，本地磁盘暂存抽帧原图</div></div>
+        <div class="kv"><div class="k">生命周期</div><div class="v">抽帧、调用与对接日志按<b>保留天数</b>定期归档清理</div></div>
+      </div>
+      <div class="box">
+        <div class="bt"><i></i>数据治理</div>
+        <div class="kv"><div class="k">统一主键</div><div class="v">雪花 ID（<b>ASSIGN_ID</b>），不使用自增；单据另设可读编号</div></div>
+        <div class="kv"><div class="k">多租户</div><div class="v"><b>tenant_id</b> + <b>TenantEntity</b>，租户拦截器自动附加过滤</div></div>
+        <div class="kv"><div class="k">逻辑删除</div><div class="v"><b>is_deleted</b> 字段，查询自动附加删除标记过滤</div></div>
+        <div class="kv"><div class="k">审计留痕</div><div class="v">统一 create_by / create_time / update_by / update_time 字段</div></div>
+        <div class="kv"><div class="k">权限边界</div><div class="v">基于角色—部门的数据范围；<b>当前仅系统管理模块启用</b>行级隔离</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">智能视觉火情预警平台 · 数据架构（DA）· 依据实际建表脚本、ruoyi-business / ruoyi-system 模块与运行配置绘制</div>
+</div>
+</body>
+</html>

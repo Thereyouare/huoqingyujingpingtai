@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>目标技术架构图 · 智能视觉火情预警平台</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{width:1600px;background:#EFF3F7;color:#1B2534;
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;-webkit-font-smoothing:antialiased}
+  .page{padding:30px 34px 34px}
+  .hd{background:linear-gradient(100deg,#1D3557 0%,#2C4A73 55%,#457B9D 100%);
+    border-radius:12px;padding:24px 30px;color:#fff;position:relative;overflow:hidden}
+  .hd::after{content:"";position:absolute;right:-60px;top:-80px;width:300px;height:300px;border-radius:50%;
+    background:radial-gradient(circle,rgba(232,57,70,.5),rgba(232,57,70,0) 68%)}
+  .hd h1{font-size:29px;letter-spacing:1.4px;font-weight:700}
+  .hd h1 span{font-size:14px;font-weight:400;opacity:.8;letter-spacing:.6px;margin-left:12px}
+  .hd .q{margin-top:10px;font-size:14.5px;color:#CFE0EE}
+  .hd .q b{color:#FFC9C4;font-weight:600}
+  .sec{margin-top:22px}
+  .sec-hd{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .sec-hd b{font-size:16.5px;letter-spacing:1.2px}
+  .sec-hd em{font-style:normal;font-size:11.5px;color:#457B9D;background:#E3EDF4;padding:3px 9px;border-radius:4px}
+  .sec-hd .line{flex:1;height:1px;background:linear-gradient(90deg,#C6D4E0,transparent)}
+
+  .topo{display:flex;align-items:stretch}
+  .tcol{flex:1;background:#fff;border:1px solid #DEE6EE;border-radius:10px;padding:12px 13px}
+  .tcol .ct{font-size:13.5px;font-weight:700;color:#1D3557;margin-bottom:9px;display:flex;align-items:center;gap:8px}
+  .tcol .ct i{font-style:normal;width:4px;height:13px;border-radius:2px;display:inline-block;background:#457B9D}
+  .tcol.c2 .ct i{background:#1D3557}.tcol.c3 .ct i{background:#E63946}
+  .tcol.c4 .ct i{background:#F77F00}.tcol.c5 .ct i{background:#3D4A5C}
+  .tnode{border:1px solid #E6ECF2;border-radius:6px;padding:7px 10px;margin-bottom:6px;background:#FCFDFE}
+  .tnode .n{font-size:12.2px;font-weight:600;color:#1D3557}
+  .tnode .d{font-size:10.6px;color:#93A3B3;margin-top:2px;line-height:1.4}
+  .tnode.hi{border-color:#F3C4BF;background:#FEF9F8}
+  .tnode.hi .n{color:#B3341F}
+  .tnode.grn{border-color:#C8E0D8;background:#F6FBF8}
+  .tnode.grn .n{color:#226B57}
+  .tarrow{flex:0 0 22px;display:flex;align-items:center;justify-content:center;color:#E63946;font-size:13px;font-weight:700}
+
+  .lv{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+  .lvl{background:#fff;border:1px solid #DEE6EE;border-radius:10px;padding:13px 15px;border-top:3px solid #457B9D}
+  .lvl.l2{border-top-color:#F77F00}.lvl.l3{border-top-color:#E63946}
+  .lvl .lh{display:flex;align-items:baseline;justify-content:space-between}
+  .lvl .lh .t{font-size:14.5px;font-weight:700;color:#1D3557}
+  .lvl .lh .r{font-size:11px;color:#93A3B3}
+  .lvl .c{font-size:11.8px;color:#4F6073;margin-top:8px;line-height:1.7}
+  .lvl .c b{color:#1D3557}
+  .lvl .c em{font-style:normal;color:#B3341F;font-weight:600}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .box{background:#fff;border:1px solid #DEE6EE;border-radius:10px;padding:14px 16px}
+  .box .bt{font-size:13.5px;font-weight:700;color:#1D3557;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .box .bt i{font-style:normal;width:4px;height:13px;background:#E63946;border-radius:2px;display:inline-block}
+  .fml{font-family:"Consolas","Courier New",monospace;font-size:11.6px;color:#2C4A73;background:#F4F8FB;border:1px solid #DCE6EF;border-radius:6px;padding:9px 11px;margin-bottom:8px;line-height:1.6}
+  .fml b{color:#B3341F}
+  .pri{display:flex;gap:9px;align-items:flex-start;margin-bottom:7px}
+  .pri .no{flex:0 0 20px;height:20px;border-radius:50%;background:#E63946;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .pri .tx{font-size:12px;color:#4F6073;line-height:1.55}
+  .pri .tx b{color:#1D3557}
+  .pri.last .no{background:#8FA0B0}
+  .pri.last .tx{color:#8FA0B0}
+  .warn{margin-top:10px;background:#FFF6EA;border:1px solid #F7DCB2;border-radius:6px;padding:9px 11px;font-size:11.6px;color:#9A5B06;line-height:1.6}
+  .warn b{color:#C46A00}
+  .note{margin-top:10px;background:#EEF4F9;border:1px solid #D2E0EC;border-radius:8px;padding:10px 13px}
+  .note .t{font-size:12.6px;font-weight:700;color:#1D3557}
+  .note .d{font-size:11.6px;color:#3D4A5C;margin-top:4px;line-height:1.7}
+  .note .d b{color:#B3341F}
+  .foot{margin-top:20px;text-align:center;font-size:11.5px;color:#8FA0B0;border-top:1px dashed #CFD9E3;padding-top:12px}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hd">
+    <h1>智能视觉火情预警平台 · 目标技术架构<span>TARGET TECHNICAL ARCHITECTURE</span></h1>
+    <div class="q">解决 <b>「底层怎么支撑」</b> —— 从单体改造为控制管理面 + 数据采集面两片，扩容依据来自实测而非估算</div>
+  </div>
+
+  <!-- 部署拓扑 -->
+  <div class="sec">
+    <div class="sec-hd"><b>一、目标部署拓扑</b><em>怎么跑起来</em><div class="line"></div></div>
+    <div class="topo">
+      <div class="tcol">
+        <div class="ct"><i></i>用户终端</div>
+        <div class="tnode"><div class="n">PC 浏览器</div><div class="d">大屏 / 工作台 / 后台</div></div>
+        <div class="tnode"><div class="n">大屏一体机</div><div class="d">常驻态势</div></div>
+        <div class="tnode"><div class="n">移动端 / 小程序</div><div class="d">处置作业</div></div>
+      </div>
+      <div class="tarrow">▶</div>
+      <div class="tcol c2">
+        <div class="ct"><i></i>接入层</div>
+        <div class="tnode"><div class="n">Nginx</div><div class="d">静态托管 · 反向代理 · TLS</div></div>
+        <div class="tnode"><div class="n">统一认证</div><div class="d">Sa-Token 令牌校验</div></div>
+        <div class="tnode"><div class="n">限流 / 幂等</div><div class="d">网关级防护</div></div>
+      </div>
+      <div class="tarrow">▶</div>
+      <div class="tcol c3">
+        <div class="ct"><i></i>应用层</div>
+        <div class="tnode"><div class="n">控制管理面 · 单体</div><div class="d">设备 / 工单 / 告警 / 值班 / 通知<br>算法网关（业务功能域）· 消息中枢</div></div>
+        <div class="tnode hi"><div class="n">抽帧集群</div><div class="d">N 节点 · 通道分片 · 独立伸缩</div></div>
+        <div class="tnode hi"><div class="n">数据集服务</div><div class="d">样本沉淀 · 统一留存</div></div>
+      </div>
+      <div class="tarrow">▶</div>
+      <div class="tcol c4">
+        <div class="ct"><i></i>数据与中间件</div>
+        <div class="tnode grn"><div class="n">RocketMQ</div><div class="d">缓冲 · 削峰 · 重平衡</div></div>
+        <div class="tnode grn"><div class="n">分布式对象存储</div><div class="d">抽帧图 · 片段 · 数据集 · 统一留存</div></div>
+        <div class="tnode grn"><div class="n">MySQL 主 / 从</div><div class="d">业务表 · 读写分离</div></div>
+        <div class="tnode grn"><div class="n">Redis</div><div class="d">缓存 · 分布式锁 · 去重</div></div>
+      </div>
+      <div class="tarrow">▶</div>
+      <div class="tcol c5">
+        <div class="ct"><i></i>外部系统</div>
+        <div class="tnode"><div class="n">AI 算法平台</div><div class="d">多供应商</div></div>
+        <div class="tnode"><div class="n">摄像头 / NVR</div><div class="d">RTSP 视频源</div></div>
+        <div class="tnode"><div class="n">短信 / 外呼网关</div><div class="d">告警触达</div></div>
+        <div class="tnode"><div class="n">气象 API</div><div class="d">场景集驱动</div></div>
+      </div>
+    </div>
+    <div class="note">
+      <div class="t">三维路由 = 输入类型 × 场景集 × 算法能力（算法网关的选算法方式）</div>
+      <div class="d">第一维 <b>输入类型</b>（视频流 / 图片 / 文字 / 片段 / 音频）决定哪些算法能处理这类数据；第二维 <b>场景集</b>（日常巡检 / 高温雷暴 / 雨雪雾霾 / 夜间专项 / 重点区域 / 节假日）决定当前环境上下文下用哪一套算法；第三维 <b>算法能力</b>（火 / 烟 / 光 / 蒸汽 / 抗干扰）是算法自身的适用标签。三维过滤后再按场景匹配度、历史准确率与调用成本<b>择优单算法</b>（暂不做结果融合）。现状只有「按供应商标记选算法」的单维路由。</div>
+    </div>
+  </div>
+
+  <!-- 弹性伸缩 -->
+  <div class="sec">
+    <div class="sec-hd"><b>二、弹性伸缩触发</b><em>什么时候加机器</em><div class="line"></div></div>
+    <div class="lv">
+      <div class="lvl">
+        <div class="lh"><div class="t">L1 · 预警</div><div class="r">单节点通道数</div></div>
+        <div class="c"><b>阈值</b>：单节点承载通道数超过实测基准的 60%<br><b>动作</b>：提示新增采集节点，预先准备分片<br><b>时效</b>：人工介入即可，不紧急</div>
+      </div>
+      <div class="lvl l2">
+        <div class="lh"><div class="t">L2 · 扩容</div><div class="r">资源与积压</div></div>
+        <div class="c"><b>阈值</b>：节点 CPU 持续 &gt; 65%｜内存 &gt; 75%｜消息堆积 &gt; 5 万条<br><b>动作</b>：人工新增采集节点 → <b>分片自动再平衡</b><br><b>时效</b>：持续 5 分钟触发</div>
+      </div>
+      <div class="lvl l3">
+        <div class="lh"><div class="t">L3 · 降级保命</div><div class="r">异常与失败</div></div>
+        <div class="c"><b>阈值</b>：单路抽帧耗时 &gt; 3× 间隔｜算法失败率 &gt; 20%｜存储写入失败<br><b>动作</b>：按优先级降级抽帧频率并告警运维<br><b>时效</b>：持续 1 分钟触发</div>
+      </div>
+    </div>
+    <div class="warn" style="margin-top:12px;background:#EEF4F9;border-color:#D2E0EC;color:#2C4A73">
+      <b style="color:#1D3557">弹性只发生在数据采集面；控制管理面保持单体，不做弹性扩容。</b>
+      扩容方式为「人工新增节点 + 分片自动再平衡」，本阶段<b>暂不引入容器编排与自动伸缩</b>——当前瓶颈是分片分配与再平衡，不是进程拉起方式。
+    </div>
+  </div>
+
+  <!-- 容量模型与降级 -->
+  <div class="sec">
+    <div class="sec-hd"><b>三、容量模型与降级策略</b><em>算得准 · 退得稳</em><div class="line"></div></div>
+    <div class="two">
+      <div class="box">
+        <div class="bt"><i></i>容量测算公式</div>
+        <div class="fml">单节点路数上限 = min(<br>　CPU核数 × 目标占用(0.65) ÷ 单路CPU成本 ,<br>　(内存总量 − JVM开销1GB) ÷ 单路内存增量 ,<br>　网络带宽 ÷ 单路入向码率 )</div>
+        <div class="fml">日新增对象量 = 路数 × (86400 ÷ 抽帧间隔) × <b>加权平均单帧大小</b>　<span style="color:#8FA0B0">（帧全量留存，不乘抽样系数）</span></div>
+        <div class="fml">年增量 = 日新增对象量 × <b>保留期</b>　<span style="color:#8FA0B0">（统一存储层，不做冷热折算；90 天保留 ≈ 日增 × 90）</span></div>
+        <div class="fml">入向带宽 = 路数 × 单路码率　<span style="color:#8FA0B0">（1000 路 × 2Mbps ≈ 2Gbps，最易低估）</span></div>
+        <div class="warn">
+          <b>「8G 内存 ≈ 400 路」是待复核的经验锚点，不是结论。</b>
+          该值高度依赖分辨率、编码格式与是否硬解，必须先做四步基准实测（单路曲线 → 加压拐点 → 内存曲线 → 换分辨率复测），再写入容量模型与采购清单。
+        </div>
+      </div>
+      <div class="box">
+        <div class="bt"><i></i>过载降级优先级</div>
+        <div class="pri"><div class="no">1</div><div class="tx">降低<b>非关键场景集</b>的抽帧频率（先降采样巡检，后降告警监控）——降的是新帧产生速率，已产生的帧不丢弃</div></div>
+        <div class="pri"><div class="no">2</div><div class="tx"><b>存储写入降速</b>，先入消息队列等待，不直接丢弃</div></div>
+        <div class="pri"><div class="no">3</div><div class="tx">暂停<b>标注回流等非实时后台作业</b>，把资源让给告警链路</div></div>
+        <div class="pri last"><div class="no">4</div><div class="tx">降低<b>告警相关通道</b>的抽帧频率 —— 需人工确认，不允许自动执行</div></div>
+        <div class="warn" style="background:#FDF0EF;border-color:#F3C4BF;color:#B3341F">
+          <b style="color:#C4382F">降级顺序必须事先定死并写入运维手册。</b>
+          算法与存储侧异常时宁可降级不可崩溃；告警链路本身不允许自动降级。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">智能视觉火情预警平台 · 目标技术架构 · 详见《应用结构优化方案》4.4 / 第七章 容量评估与弹性扩容</div>
+</div>
+</body>
+</html>

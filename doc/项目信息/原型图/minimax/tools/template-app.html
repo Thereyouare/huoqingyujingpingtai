@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>火情智能预警平台 · 系统原型</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* 视觉口径：完全对齐本项目 plus-ui 现有页面（Element Plus 体系）
+   —— 取值来自 plus-ui/src/assets/styles/themes/_light.scss 与 layout/_layout.scss */
+:root{
+  /* 背景层级 */
+  --bg:#fafbfc;          /* --bg-base 应用主背景 */
+  --card:#ffffff;        /* --bg-level-1 卡片 */
+  --bg-2:#f8f9fa;        /* --bg-level-2 轻微悬停 */
+  --bg-3:#f5f7fa;        /* --bg-level-3 表格行悬停 */
+  --bg-4:#e9ecef;        /* --bg-level-4 选中 */
+  /* 文字 */
+  --ink:#303133;         /* --app-text */
+  --ink2:#606266;        /* Element Plus 次要文字 */
+  --muted:#909399;       /* Element Plus 辅助文字 */
+  /* 描边 */
+  --line:#dbdfe9;        /* --app-border */
+  --line2:#e4e7ed;       /* --el-border-color-light */
+  /* 主色 */
+  --primary:#409eff;     /* --el-color-primary */
+  --primary-d:#66b1ff;   /* --el-color-primary-light-3 */
+  --primary-l:#ecf5ff;   /* --el-color-primary-light-9 */
+  /* 状态（Element Plus 标准色板） */
+  --ok:#67c23a;   --ok-l:#f0f9eb;
+  --warn:#e6a23c; --warn-l:#fdf6ec;
+  --danger:#f56c6c; --danger-l:#fef0f0;
+  --info:#909399; --info-l:#f4f4f5;
+  /* 品牌火情色：仅用于 logo 与大屏热力 */
+  --fire:#e2653a; --fire-l:#fdefe8;
+  /* 侧栏 */
+  --side:#161618;         /* --menu-bg */
+  --side-2:#1f2d3d;       /* --submenu-bg */
+  --side-text:#bfcbd9;    /* --menu-text */
+  --side-active:#f4f4f5;  /* --menu-text-active */
+  --side-hover:#475569;   /* --menu-hover */
+  --r:4px;                /* Element Plus 圆角 */
+  --shadow:0 1px 2px rgba(0,0,0,.03);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:'Outfit','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;
+  font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit;color:inherit}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* ================= 布局 ================= */
+.app{display:flex;min-height:100vh}
+.sidebar{
+  width:220px;flex:none;background:var(--side);color:var(--side-text);
+  display:flex;flex-direction:column;position:sticky;top:0;height:100vh;
+}
+.brand{
+  display:flex;align-items:center;gap:10px;padding:0 16px;height:50px;flex:none;
+  border-bottom:1px solid rgba(255,255,255,.07);
+}
+.brand .logo{
+  width:28px;height:28px;border-radius:6px;flex:none;
+  background:var(--fire);
+  display:flex;align-items:center;justify-content:center;color:#fff;
+}
+.brand b{color:#fff;font-size:14px;font-weight:600}
+.brand span{display:block;font-size:10.5px;color:#6b7c93;font-weight:400}
+.msearch{padding:12px 8px 6px}
+.msearch input{
+  width:100%;background:var(--side-2);border:1px solid transparent;border-radius:4px;
+  padding:7px 10px;font-size:12.5px;color:var(--side-active);
+}
+.msearch input::placeholder{color:#6b7c93}
+.msearch input:focus{outline:none;border-color:var(--primary)}
+.menu{flex:1;overflow-y:auto;padding:4px 0 20px}
+.menu::-webkit-scrollbar{width:6px}
+.menu::-webkit-scrollbar-thumb{background:#333;border-radius:3px}
+/* 一级分组：服务归属，对应项目的 el-sub-menu__title（44px / 圆角 8px / 左右 8px 外边距） */
+.mgroup{margin-bottom:2px}
+.mgroup-h{
+  display:flex;align-items:center;gap:8px;height:44px;margin:2px 8px;padding:0 12px;
+  border-radius:8px;font-size:14px;font-weight:500;color:var(--side-active);cursor:default;
+}
+.mgroup-h .bar{width:3px;height:14px;border-radius:2px}
+.mgroup-h .cnt{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:11px;color:#6b7c93}
+/* 二级：一级模块，对应项目的二级 el-sub-menu__title（40px / 缩进 36px / 13px 字） */
+.mgroup-h2{
+  display:flex;align-items:center;gap:8px;height:40px;margin:1px 8px;padding:0 12px 0 36px;
+  border-radius:8px;font-size:13px;color:var(--side-text);cursor:default;
+}
+.mgroup-h2 .cnt{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:11px;color:#5d6e85}
+/* 三级：二级功能，对应项目的三级 el-menu-item（36px / 缩进 56px / 12px 字） */
+.mi{
+  display:flex;align-items:center;gap:8px;width:calc(100% - 16px);margin:1px 8px;
+  height:36px;padding-left:56px;text-align:left;
+  background:none;border:0;color:var(--side-text);font-size:12px;border-radius:8px;
+  cursor:pointer;transition:background .2s ease,color .2s ease,transform .2s ease;
+}
+.mi:hover{background:var(--side-hover);color:var(--side-active);transform:translateX(2px)}
+.mi.on{background:var(--primary);color:#fff;font-weight:500;transform:none}
+.mi .t{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mi .dot{width:6px;height:6px;border-radius:50%;flex:none}
+.side-foot{padding:10px 14px;border-top:1px solid rgba(255,255,255,.07);font-size:11px;color:#6b7c93}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{
+  height:52px;background:var(--header-bg,#fafbfc);border-bottom:1px solid #e4e7ed;
+  display:flex;align-items:center;gap:14px;padding:0 20px;position:sticky;top:0;z-index:20;
+}
+.crumb{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:7px;min-width:0}
+.crumb b{color:var(--ink2);font-weight:500}
+.crumb svg{width:12px;height:12px;color:#c0c4cc}
+.topright{margin-left:auto;display:flex;align-items:center;gap:12px}
+.who{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink2)}
+.who .av{
+  width:26px;height:26px;border-radius:50%;background:var(--primary-l);color:var(--primary);
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;
+}
+.bell{position:relative;width:30px;height:30px;border-radius:var(--r);border:1px solid var(--line2);
+  background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink2)}
+.bell svg{width:15px;height:15px}
+.bell i{
+  position:absolute;top:-5px;right:-6px;min-width:15px;height:15px;border-radius:8px;
+  background:var(--danger);color:#fff;font-size:9.5px;font-style:normal;display:flex;align-items:center;justify-content:center;
+}
+
+.page{padding:16px 20px 40px;flex:1}
+.page-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:12px}
+.page-head h1{font-size:18px;font-weight:600;letter-spacing:-.01em}
+.page-head .pd{font-size:12.5px;color:var(--muted);margin-top:4px;max-width:860px}
+.page-actions{margin-left:auto;display:flex;gap:8px;flex:none}
+
+/* ================= 组件 ================= */
+/* 按钮：与项目一致，工具栏按钮均为 plain（白底 + 同色边框 + 同色文字） */
+.btn{
+  display:inline-flex;align-items:center;gap:5px;border-radius:var(--r);border:1px solid var(--line);
+  background:#fff;color:var(--ink2);padding:6px 13px;font-size:13px;cursor:pointer;
+  transition:all .15s;white-space:nowrap;
+}
+.btn:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-l)}
+.btn svg{width:14px;height:14px}
+.btn.primary{background:#fff;border-color:var(--primary);color:var(--primary)}
+.btn.primary:hover{background:var(--primary-l);border-color:var(--primary-d);color:var(--primary)}
+.btn.ok{background:#fff;border-color:var(--ok);color:var(--ok)}
+.btn.ok:hover{background:var(--ok-l);border-color:var(--ok);color:var(--ok)}
+.btn.danger{background:#fff;border-color:var(--danger);color:var(--danger)}
+.btn.danger:hover{background:var(--danger-l);border-color:var(--danger);color:var(--danger)}
+.btn.info{background:#fff;border-color:var(--info);color:var(--info)}
+.btn.info:hover{background:var(--info-l);border-color:var(--info);color:var(--info)}
+.btn.warn{background:#fff;border-color:var(--warn);color:var(--warn)}
+.btn.warn:hover{background:var(--warn-l);border-color:var(--warn);color:var(--warn)}
+.btn.sm{padding:4px 10px;font-size:12px}
+
+/* 页签：Element Plus el-tabs（下划线激活） */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line2);margin-bottom:14px}
+.tabs button{
+  background:none;border:0;border-bottom:2px solid transparent;font-size:14px;
+  color:var(--muted);padding:8px 16px;cursor:pointer;transition:color .15s,border-color .15s;
+}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{color:var(--primary);border-bottom-color:var(--primary);font-weight:500}
+
+.card{background:var(--card);border:1px solid var(--line2);border-radius:var(--r);box-shadow:var(--shadow)}
+.card-h{
+  display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line2);
+}
+.card-h h3{font-size:14px;font-weight:600}
+.card-h .sub{font-size:12px;color:var(--muted)}
+.card-h .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+
+/* 列表 */
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line2)}
+.filter{display:flex;align-items:center;gap:6px}
+.filter label{font-size:13px;color:var(--ink2);text-align:right;min-width:56px}
+.filter input,.filter select{
+  border:1px solid var(--line2);border-radius:var(--r);padding:6px 9px;font-size:13px;background:#fff;min-width:150px;
+}
+.filter input:focus,.filter select:focus{outline:none;border-color:var(--primary)}
+table.tbl{width:100%;border-collapse:collapse;font-size:13px}
+table.tbl th{
+  text-align:center;font-size:12px;font-weight:600;color:#6b7785;
+  padding:9px 12px;background:#f8f8f9;border-bottom:1px solid var(--line2);white-space:nowrap;
+}
+table.tbl td{padding:9px 12px;border-bottom:1px solid var(--line2);color:var(--ink2);white-space:nowrap;text-align:center}
+/* 关联关系表：列宽固定、长文本换行 */
+table.tbl td[style*="text-align:left"]{white-space:normal;line-height:1.5;vertical-align:top}
+table.tbl tbody tr{cursor:pointer;transition:background .12s}
+/* 斑马纹：项目 el-table stripe */
+table.tbl tbody tr:nth-child(odd){background:var(--bg-2)}
+table.tbl tbody tr:hover{background:var(--bg-3)}
+table.tbl td:first-child{color:var(--ink);font-weight:500}
+.act{color:var(--primary);cursor:pointer;margin-right:10px;font-size:12.5px}
+.act:hover{text-decoration:underline}
+.tag{
+  display:inline-block;font-size:11.5px;padding:1px 8px;border-radius:var(--r);font-weight:500;
+  background:var(--info-l);color:var(--info);
+}
+.tag.ok{background:var(--ok-l);color:var(--ok)}
+.tag.warn{background:var(--warn-l);color:var(--warn)}
+.tag.danger{background:var(--danger-l);color:var(--danger)}
+.tag.fire{background:var(--fire-l);color:var(--fire)}
+.tag.blue{background:var(--primary-l);color:var(--primary)}
+.pager{display:flex;align-items:center;gap:6px;padding:12px 16px;border-top:1px solid var(--line2);font-size:13px;color:var(--ink2)}
+.pager .pg{margin-left:auto;display:flex;gap:5px}
+.pager .pg span{
+  min-width:28px;height:28px;border-radius:var(--r);border:1px solid var(--line2);
+  display:flex;align-items:center;justify-content:center;background:#fff;color:var(--ink2);cursor:pointer;font-size:13px;
+}
+.pager .pg span.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.pager .pg span.dis{opacity:.4;cursor:not-allowed}
+
+/* ---------- 列表真实交互：搜索 / 筛选 / 空状态 / 行选中 / 批量条 ---------- */
+.tblwrap{overflow-x:auto}
+.tblwrap table.tbl{min-width:620px}
+th.cell-chk,td.cell-chk{width:38px;text-align:center;padding-left:14px;padding-right:6px}
+td.cell-chk input,th.cell-chk input{width:14px;height:14px;cursor:pointer;accent-color:var(--primary);vertical-align:middle}
+table.tbl tbody tr.sel-row{background:var(--primary-l)!important}
+.batchbar{
+  display:none;align-items:center;gap:10px;padding:8px 16px;
+  background:var(--primary-l);border-bottom:1px solid #d9ecff;font-size:13px;color:var(--ink2);
+}
+.batchbar.on{display:flex}
+.batchbar b{color:var(--primary);font-family:'JetBrains Mono',monospace}
+.batchbar .sp{margin-left:auto}
+.empty-state{padding:40px 20px;text-align:center;color:var(--muted)}
+.empty-state svg{width:40px;height:40px;opacity:.35;margin-bottom:10px}
+.empty-state .t{font-size:13.5px;color:var(--ink2);margin-bottom:4px}
+.empty-state .d{font-size:12px;margin-bottom:14px}
+
+/* 表单 */
+.form{padding:16px 20px}
+.fgroup{margin-bottom:16px}
+.fgroup>h4{
+  font-size:13px;font-weight:600;color:var(--ink);margin-bottom:12px;padding-bottom:8px;
+  border-bottom:1px solid var(--line2);display:flex;align-items:center;gap:8px;
+}
+.fgroup>h4::before{content:"";width:3px;height:13px;border-radius:2px;background:var(--primary)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(268px,1fr));gap:14px 18px}
+.field label{display:block;font-size:13px;color:var(--ink2);margin-bottom:5px}
+.field label .req{color:var(--danger);margin-left:3px}
+.field .hint{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.45}
+/* 实体绑定提示：来自「实体关系与绑定」表 */
+.bind-tip{
+  font-size:11.5px;color:var(--primary);background:var(--primary-l);
+  border:1px solid #d9ecff;border-radius:var(--r);padding:5px 8px;margin-top:6px;line-height:1.5;
+}
+.bind-tip .mono{font-size:11px;margin-right:4px}
+.field input,.field select,.field textarea{
+  width:100%;border:1px solid var(--line2);border-radius:var(--r);padding:6px 10px;font-size:13px;background:#fff;
+}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--primary)}
+.field input[readonly]{background:var(--bg-2);color:var(--muted)}
+.field textarea{min-height:74px;resize:vertical}
+.switch{display:inline-flex;align-items:center;gap:8px}
+.switch i{width:34px;height:19px;border-radius:10px;background:#dcdfe6;position:relative;transition:background .18s}
+.switch i::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:transform .18s}
+.switch.on i{background:var(--primary)}
+.switch.on i::after{transform:translateX(15px)}
+.upload{border:1px dashed var(--line);border-radius:var(--r);padding:14px;text-align:center;color:var(--muted);font-size:12.5px;background:var(--bg-2)}
+.formfoot{display:flex;gap:9px;justify-content:flex-end;padding:12px 20px;border-top:1px solid var(--line2);background:var(--bg-2);border-radius:0 0 var(--r) var(--r)}
+/* 状态流转：已完成 / 当前 / 待执行 */
+.tl li.done::before{background:var(--ok);border-color:var(--ok)}
+.tl li.cur::before{background:#fff;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-l)}
+.tl li.todo::before{background:#fff;border-color:var(--line2)}
+.tl li.todo b{color:var(--muted);font-weight:400}
+.tl li.cur b{color:var(--primary)}
+.tl li.cur span{color:var(--primary)}
+.flowbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px;padding-top:12px;border-top:1px dashed var(--line2)}
+.flowbar .cur{font-size:12.5px;color:var(--ink2)}
+.flowbar .cur b{color:var(--primary)}
+/* 表单校验 */
+.field.err input,.field.err select,.field.err textarea{border-color:var(--danger);background:var(--danger-l)}
+.field .errmsg{display:none;margin-top:4px;font-size:11.5px;color:var(--danger)}
+.field.err .errmsg{display:block}
+.valbar{margin:0 20px 14px;padding:9px 12px;border-radius:var(--r);font-size:12.5px;border:1px solid;line-height:1.6}
+.valbar.err{background:var(--danger-l);border-color:#fbc4c4;color:#c0392b}
+.valbar.ok{background:var(--ok-l);border-color:#c2e7b0;color:#1e7a46}
+#popval .valbar{margin:0 0 12px}
+
+/* 详情 */
+.dbody{padding:16px 20px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0 22px}
+.drow{display:flex;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line2)}
+.drow dt{width:104px;flex:none;color:var(--muted);font-size:13px}
+.drow dd{flex:1;font-size:13px;color:var(--ink2)}
+.tl{list-style:none;margin-top:6px}
+.tl li{position:relative;padding:0 0 16px 22px}
+.tl li::before{content:"";position:absolute;left:4px;top:6px;width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid var(--primary)}
+.tl li::after{content:"";position:absolute;left:8px;top:17px;bottom:-2px;width:2px;background:var(--line2)}
+.tl li:last-child::after{display:none}
+.tl b{font-size:13px;color:var(--ink);font-weight:500}
+.tl span{display:block;font-size:12px;color:var(--muted)}
+.rel{display:flex;flex-wrap:wrap;gap:6px}
+.rel button{background:#fff;border:1px solid var(--line2);border-radius:var(--r);padding:4px 10px;font-size:12.5px;color:var(--ink2);cursor:pointer}
+.rel button:hover{border-color:var(--primary);color:var(--primary);background:var(--primary-l)}
+
+/* 图表 */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line2);border-radius:var(--r);padding:13px 15px;box-shadow:var(--shadow)}
+.kpi .k{font-size:12.5px;color:var(--muted)}
+.kpi .v{font-size:22px;font-weight:600;letter-spacing:-.02em;margin:3px 0 1px}
+.kpi .d{font-size:11.5px}
+.kpi .d.up{color:var(--danger)}
+.kpi .d.down{color:var(--ok)}
+.chartbox{padding:16px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--ink2);margin-top:10px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend b{width:9px;height:9px;border-radius:2px;background:var(--c)}
+.bars{margin-top:6px}
+.brow{display:grid;grid-template-columns:130px 1fr 62px;gap:11px;align-items:center;padding:4px 0;font-size:12.5px}
+.brow .t{color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brow .track{height:14px;background:var(--bg-4);border-radius:2px;overflow:hidden}
+.brow .fill{height:100%;background:var(--c,var(--primary));border-radius:2px}
+.brow .v{text-align:right;color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:11.5px}
+
+/* 树 */
+.treewrap{display:flex;min-height:420px}
+.tree{width:250px;flex:none;border-right:1px solid var(--line2);padding:12px;background:var(--bg-2)}
+.tnode{display:flex;align-items:center;gap:6px;font-size:13px;padding:5px 7px;border-radius:var(--r);cursor:pointer;color:var(--ink2)}
+.tnode:hover{background:var(--bg-3)}
+.tnode.on{background:var(--primary-l);color:var(--primary);font-weight:500}
+.tnode .cnt{margin-left:auto;font-size:11px;color:var(--muted)}
+.treebody{flex:1;padding:14px 16px;overflow-y:auto}
+
+/* 矩阵 */
+.matrix td.pick{background:var(--primary-l);color:var(--primary);font-weight:600}
+.matrix td.off{color:#c0c4cc}
+
+/* 来源标注 */
+.note-src{font-size:12px;color:var(--muted);background:var(--bg-2);border:1px dashed var(--line);border-radius:var(--r);padding:9px 12px;margin-top:12px}
+/* 界面补全标记 */
+.filled-flag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--warn);
+  background:var(--warn-l);border:1px solid #f5dab1;border-radius:var(--r);padding:2px 8px;margin-left:8px;vertical-align:2px}
+.filled-flag svg{width:12px;height:12px}
+/* 界面形态标记：取自《功能清单》新增的「界面形态」列 */
+.shape-flag{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--primary);
+  background:var(--primary-l);border:1px solid #d9ecff;border-radius:var(--r);padding:2px 8px;margin-left:8px;vertical-align:2px}
+.shape-flag svg{width:12px;height:12px}
+
+/* 需求依据区块：来自《功能清单》新增的「目标描述 / 结果描述 / 需求描述 / 详细要求」四列 */
+.req-row{display:flex;gap:12px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.req-row:last-child{border-bottom:0}
+.req-row .k{flex:0 0 76px;font-size:12.5px;color:var(--muted)}
+.req-row .v{flex:1;font-size:12.5px;color:var(--ink2);line-height:1.6}
+.req-row .v ul{margin:0;padding-left:16px}
+.req-row .v li{margin:2px 0}
+.req-tag{display:inline-flex;align-items:center;font-size:11px;color:var(--primary);background:var(--primary-l);
+  border:1px solid #d9ecff;border-radius:4px;padding:1px 7px;margin-right:6px}
+
+/* ================= 实体关系控件化 =================
+   《功能清单》「实体关系与绑定」工作表逐条写明「在原型上的界面体现」，
+   这里把原文描述的控件真正画出来（此前只原样列出文字）。 */
+.bw{border:1px solid var(--line2);border-radius:var(--r);background:var(--card);margin-bottom:9px;overflow:hidden}
+.bw>summary{display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;font-size:13px;color:var(--ink);background:var(--bg-2);list-style:none}
+.bw>summary::-webkit-details-marker{display:none}
+.bw>summary::before{content:"";width:0;height:0;border-left:5px solid var(--muted);border-top:4px solid transparent;border-bottom:4px solid transparent;transition:transform .18s}
+.bw[open]>summary::before{transform:rotate(90deg)}
+.bw>summary:hover{background:var(--bg-3)}
+.bw .bwno{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--primary);background:var(--primary-l);border:1px solid #d9ecff;border-radius:4px;padding:1px 6px}
+.bw .bwtype{margin-left:auto;font-size:11.5px;color:var(--muted)}
+.bwbody{padding:12px 14px;border-top:1px solid var(--line2)}
+.bwsrc{font-size:11.5px;color:var(--muted);margin-bottom:10px;padding-left:9px;border-left:2px solid var(--line);line-height:1.55}
+.bwsrc b{color:var(--ink2);font-weight:500}
+.bwitem+.bwitem{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line2)}
+.bwcap{display:flex;align-items:baseline;gap:8px;margin-bottom:7px;flex-wrap:wrap}
+.bwcap b{font-size:12.5px;color:var(--ink);font-weight:600}
+.bwcap span{font-size:11.5px;color:var(--muted)}
+/* 穿梭框 */
+.transfer{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}
+.transfer .col{border:1px solid var(--line2);border-radius:var(--r);background:var(--bg-2);min-height:126px;display:flex;flex-direction:column}
+.transfer .col .ch{font-size:11.5px;color:var(--muted);padding:7px 10px;border-bottom:1px solid var(--line2)}
+.transfer .col .cb{flex:1;padding:6px 8px;overflow:auto}
+.transfer .mid{display:flex;flex-direction:column;justify-content:center;gap:6px}
+.chk{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink2);padding:3px 4px;border-radius:var(--r);cursor:pointer}
+.chk:hover{background:var(--bg-3)}
+.chk input{accent-color:var(--primary)}
+/* 树多选 / 多选组 */
+.treemulti{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:11px}
+.treemulti .tbox{border:1px solid var(--line2);border-radius:var(--r);padding:8px 10px;background:var(--bg-2)}
+.treemulti .tbox h5{font-size:11.5px;color:var(--muted);font-weight:500;margin-bottom:6px}
+.chipset{display:flex;flex-wrap:wrap;gap:7px}
+.chipset label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:var(--r);padding:4px 10px;font-size:12.5px;color:var(--ink2);background:#fff;cursor:pointer}
+.chipset label.on{border-color:var(--primary);color:var(--primary);background:var(--primary-l)}
+.chipset input{accent-color:var(--primary)}
+/* 标签列表 */
+.taglist{display:flex;flex-wrap:wrap;gap:7px}
+.taglist .t{display:inline-flex;align-items:center;gap:5px;border:1px solid #d9ecff;background:var(--primary-l);color:var(--primary);border-radius:var(--r);padding:3px 9px;font-size:12.5px;cursor:pointer}
+.taglist .t:hover{border-color:var(--primary)}
+.taglist .t.ghost{border-color:var(--line2);background:var(--bg-2);color:var(--ink2)}
+/* 迷你表 */
+.mini{width:100%;border-collapse:collapse;font-size:12.5px}
+.mini th{text-align:left;font-weight:500;color:var(--muted);font-size:11.5px;padding:5px 8px;border-bottom:1px solid var(--line2)}
+.mini td{padding:5px 8px;border-bottom:1px solid var(--line2);color:var(--ink2)}
+.mini tr:last-child td{border-bottom:0}
+/* 缩略图播放器 */
+.player{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px}
+.shot{width:106px;flex:none;border:1px solid var(--line2);border-radius:var(--r);overflow:hidden;background:var(--bg-2)}
+.shot .ph{height:56px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:11px;background:linear-gradient(135deg,#eef2f7,#dfe6ee)}
+.shot .ph.miss{background:repeating-linear-gradient(45deg,#f7f8fa,#f7f8fa 6px,#eef1f5 6px,#eef1f5 12px)}
+.shot .cap{font-size:11px;color:var(--muted);padding:4px 6px;border-top:1px solid var(--line2)}
+.shot.reuse{border-color:var(--warn)}
+.shot.reuse .cap{color:var(--warn)}
+/* 追溯链路 */
+.trace{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.trace .step{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:var(--r);padding:5px 10px;font-size:12.5px;color:var(--ink2);background:#fff;cursor:pointer}
+.trace .step:hover{border-color:var(--primary);color:var(--primary)}
+.trace .arw{color:var(--muted);font-size:12px}
+/* 指标 / 快照 */
+.mks{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px}
+.mk{border:1px solid var(--line2);border-radius:var(--r);padding:10px 12px;background:var(--bg-2)}
+.mk .k{font-size:11.5px;color:var(--muted)}
+.mk .v{font-size:18px;font-weight:600;margin-top:2px}
+.mk .d{font-size:11px;color:var(--muted)}
+/* 信息卡 */
+.infocard{display:flex;gap:12px;align-items:center;border:1px solid var(--line2);border-radius:var(--r);padding:11px 13px;background:var(--bg-2);max-width:520px}
+.infocard .av{width:34px;height:34px;border-radius:var(--r);background:var(--primary-l);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.infocard .m1{font-size:13px;color:var(--ink);font-weight:500}
+.infocard .m2{font-size:11.5px;color:var(--muted);margin-top:2px}
+
+/* ================= 弹窗面板 ================= */
+.popup-host{margin:14px 20px 0;border:1px solid var(--line2);border-radius:10px;box-shadow:0 10px 28px rgba(16,24,40,.12);overflow:hidden}
+.popup-h{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--line2);
+  background:var(--bg-2);font-size:13.5px;color:var(--ink)}
+.popup-h svg{width:15px;height:15px;color:var(--primary)}
+.popup-x{margin-left:auto;cursor:pointer;color:var(--muted);display:inline-flex}
+.popup-x svg{width:15px;height:15px;color:var(--muted)}
+.popup-x:hover svg{color:var(--ink)}
+.popup-body{padding:16px 16px 4px}
+
+/* 大屏 */
+.screen{background:#0d1420;border-radius:var(--r);padding:18px;color:#cfe0f5;min-height:520px}
+.screen h2{font-size:19px;color:#fff;text-align:center;letter-spacing:.06em}
+.screen .sub{text-align:center;font-size:12px;color:#6f86a5;margin:4px 0 16px}
+.screen-grid{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:14px}
+.spanel{background:rgba(255,255,255,.04);border:1px solid rgba(120,170,230,.16);border-radius:var(--r);padding:12px}
+.spanel h4{font-size:12.5px;color:#8fb4dc;margin-bottom:9px;letter-spacing:.04em}
+.smap{height:250px;border-radius:var(--r);position:relative;background:
+  radial-gradient(120px 90px at 38% 42%,rgba(226,101,58,.55),transparent 70%),
+  radial-gradient(90px 70px at 62% 58%,rgba(226,101,58,.4),transparent 70%),
+  linear-gradient(160deg,#101c2c,#0b1420);
+  border:1px solid rgba(120,170,230,.14);display:flex;align-items:center;justify-content:center;color:#5f7a9c}
+.smap{color:#5f7a9c;font-size:12px;letter-spacing:.08em}
+.srow{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px dashed rgba(120,170,230,.13);color:#a9c2e0}
+.srow b{color:#fff;font-weight:500;font-family:'JetBrains Mono',monospace}
+.sbig{font-size:26px;color:#fff;font-weight:600;letter-spacing:-.02em}
+
+/* 移动端 */
+.phone{
+  width:296px;border:9px solid #303133;border-radius:22px;overflow:hidden;background:#fff;
+  margin:0 auto;box-shadow:0 10px 30px -10px rgba(48,49,51,.28);
+}
+.phone .ph-status{display:flex;justify-content:space-between;padding:6px 12px;font-size:10.5px;color:var(--ink2);border-bottom:1px solid var(--line2)}
+.phone .ph-body{height:420px;overflow:auto;padding:12px}
+.phone .ph-tab{display:flex;border-top:1px solid var(--line2)}
+.phone .ph-tab div{flex:1;text-align:center;padding:8px 0;font-size:11.5px;color:var(--muted)}
+.phone .ph-tab div.on{color:var(--primary);font-weight:600}
+
+/* 抽屉 */
+.mask{position:fixed;inset:0;background:rgba(48,49,51,.42);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.mask.on{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;top:0;right:0;height:100vh;width:520px;max-width:92vw;background:#fff;
+  box-shadow:-10px 0 40px -12px rgba(48,49,51,.3);transform:translateX(100%);transition:transform .24s cubic-bezier(.4,0,.2,1);
+  z-index:50;display:flex;flex-direction:column;
+}
+.drawer.on{transform:none}
+.drawer-h{padding:14px 18px;border-bottom:1px solid var(--line2);display:flex;align-items:center;gap:10px}
+.drawer-h h3{font-size:15px;font-weight:600}
+.drawer-h .x{margin-left:auto;cursor:pointer;color:var(--muted);background:none;border:0;padding:4px;border-radius:var(--r)}
+.drawer-h .x:hover{background:var(--bg-3)}
+.drawer-b{flex:1;overflow:auto;padding:16px 18px}
+.drawer-f{padding:12px 18px;border-top:1px solid var(--line2);display:flex;gap:8px;justify-content:flex-end}
+
+/* toast */
+.toasts{position:fixed;right:18px;bottom:18px;z-index:60;display:flex;flex-direction:column;gap:8px}
+.toast{
+  background:#303133;color:#fff;border-radius:var(--r);padding:9px 14px;font-size:13px;
+  box-shadow:0 8px 24px -8px rgba(0,0,0,.4);animation:tin .22s ease-out;
+  display:flex;align-items:center;gap:8px;
+}
+.toast svg{width:14px;height:14px;color:var(--ok)}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.empty{padding:40px;text-align:center;color:var(--muted);font-size:13px}
+.foot{padding:12px 20px;border-top:1px solid var(--line2);font-size:11.5px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap;background:var(--card)}
+
+/* ================= 可访问性 ================= */
+/* 键盘焦点可见：仅在键盘导航时出现焦点环，鼠标点击不打扰 */
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:3px}
+.mi:focus-visible,.btn:focus-visible,.tabbtn:focus-visible{outline-offset:1px}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--primary);outline-offset:0}
+.sr-only{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+/* 尊重系统「减少动态效果」偏好 */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important;scroll-behavior:auto!important;
+  }
+}
+
+/* ================= 响应式 ================= */
+/* 侧栏折叠开关：仅窄屏出现 */
+.sidetoggle{
+  display:none;align-items:center;justify-content:center;width:30px;height:30px;flex:none;
+  border-radius:var(--r);border:1px solid var(--line2);background:#fff;color:var(--ink2);cursor:pointer;
+}
+.sidetoggle svg{width:16px;height:16px}
+.sidebackdrop{display:none;position:fixed;inset:0;background:rgba(48,49,51,.42);z-index:55}
+.sidebackdrop.on{display:block}
+
+/* 中屏：侧栏收成图标条，表格与栅格保持可读 */
+@media(max-width:1180px){
+  .sidebar{width:64px}
+  .brand b,.brand span,.mgroup-h span,.mgroup-h2 span,.mi .t,.mgroup-h .cnt,.mgroup-h2 .cnt,
+  .msearch,.side-foot,.mi .dot{display:none}
+  .mi,.mgroup-h,.mgroup-h2{justify-content:center;padding-left:0}
+  .mgroup-h .bar{display:none}
+  .page{padding:14px}
+  .kpis{grid-template-columns:repeat(auto-fit,minmax(148px,1fr))}
+}
+/* 窄屏：侧栏抽屉化 + 栅格降列 */
+@media(max-width:820px){
+  .sidebar{
+    position:fixed;left:0;top:0;z-index:60;width:220px;
+    transform:translateX(-100%);transition:transform .2s ease;
+  }
+  .sidebar.open{transform:none}
+  .sidebar .brand b,.sidebar .brand span,.sidebar .mgroup-h span,.sidebar .mgroup-h2 span,
+  .sidebar .mi .t,.sidebar .mgroup-h .cnt,.sidebar .mgroup-h2 .cnt,
+  .sidebar .msearch,.sidebar .side-foot,.sidebar .mi .dot{display:revert}
+  .sidebar .mgroup-h,.sidebar .mgroup-h2,.sidebar .mi{justify-content:flex-start}
+  .sidebar .mgroup-h{padding-left:12px}
+  .sidebar .mgroup-h2{padding-left:36px}
+  .sidebar .mi{padding-left:56px}
+  .sidebar .mgroup-h .bar{display:block}
+  .sidetoggle{display:inline-flex}
+  .page-head{flex-direction:column;align-items:stretch}
+  .page-actions{margin-left:0}
+  .dgrid{grid-template-columns:1fr}
+  .fgrid{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .toolbar .filter{flex:1 1 100%}
+  .toolbar .filter input,.toolbar .filter select{width:100%;min-width:0}
+}
+@media(max-width:560px){
+  .kpis{grid-template-columns:1fr}
+  .page-head h1{font-size:16px}
+  .who span{display:none}
+}
+/* 从窄屏拉回宽屏时，清掉抽屉态与遮罩，避免遮罩残留挡住页面 */
+@media(min-width:821px){
+  .sidebar.open{transform:none}
+  .sidebackdrop{display:none!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M12 2c1 4-3 6-3 10a3 3 0 0 0 6 0c0-2-1-3-1-5 3 2 5 5 5 8a7 7 0 1 1-14 0c0-5 4-7 7-13z"/></svg>
+      </div>
+      <div><b>火情智能预警平台</b><span>Fire Early Warning Console</span></div>
+    </div>
+    <div class="msearch"><input id="msearch" type="search" placeholder="搜索菜单" aria-label="搜索菜单"></div>
+    <nav class="menu" id="menu" aria-label="功能菜单"></nav>
+    <div class="side-foot">原型演示 · 无后端数据</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="sidetoggle" id="sidetoggle" aria-label="展开或收起功能菜单" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="crumb" id="crumb"></div>
+      <div class="topright">
+        <div class="who">
+          <span>临江林场 · 值守班</span>
+          <div class="av">值</div>
+        </div>
+        <button class="bell" title="消息提醒" aria-label="消息提醒，3 条未读">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+          <i>3</i>
+        </button>
+      </div>
+    </header>
+
+    <div class="page">
+      <div class="page-head">
+        <div>
+          <h1 id="ptitle"></h1>
+          <div class="pd" id="pdesc"></div>
+        </div>
+        <div class="page-actions" id="pact"></div>
+      </div>
+      <div class="tabs" id="ptabs"></div>
+      <div id="view"></div>
+    </div>
+
+    <div class="foot">
+      <span>数据版本 <b id="fver"></b></span>
+      <span>数据源 <code>功能清单.xlsx</code></span>
+      <span>界面由清单字段自动派生，示例数据仅供演示</span>
+    </div>
+  </div>
+</div>
+
+<div class="mask" id="mask"></div>
+<div class="sidebackdrop" id="sidebackdrop"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dtitle">
+  <div class="drawer-h"><h3 id="dtitle"></h3><button class="x" onclick="closeDrawer()" aria-label="关闭详情抽屉">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M18 6L6 18M6 6l12 12"/></svg>
+  </button></div>
+  <div class="drawer-b" id="dbody"></div>
+  <div class="drawer-f"><button class="btn" onclick="closeDrawer()">关闭</button><button class="btn primary" onclick="toast('已保存（原型演示，不写后端）')">保存</button></div>
+</aside>
+<div class="toasts" id="toasts"></div>
+
+<script>
+const APP = __APPDATA__;
+
+/* ---------------- 常量 ---------------- */
+/* 状态与归属色沿用项目 Element Plus 标准色板 */
+const ST = {
+  '已具备':   {c:'#67c23a', bg:'#f0f9eb', cls:'ok'},
+  '部分具备': {c:'#e6a23c', bg:'#fdf6ec', cls:'warn'},
+  '待建设':   {c:'#f56c6c', bg:'#fef0f0', cls:'danger'},
+  '外部提供': {c:'#909399', bg:'#f4f4f5', cls:''}
+};
+const DEP = {
+  '控制管理面': '#409eff', '数据采集面': '#13ce66', '双侧共用': '#8a5cd6', '外部系统': '#e6a23c'
+};
+const S = {app:null, tab:0, q:'', flowIdx:{}, listState:{}, lastFocus:null};
+
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ICON = {
+  list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  form:'<path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h5"/>',
+  detail:'<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>',
+  chart:'<path d="M3 3v18h18"/><path d="M7 15v3M12 9v9M17 5v13"/>',
+  tree:'<rect x="3" y="3" width="7" height="6" rx="1"/><rect x="14" y="15" width="7" height="6" rx="1"/><path d="M6.5 9v3a2 2 0 0 0 2 2H14"/>',
+  matrix:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/>',
+  none:'<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/>',
+  screen:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  mobile:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
+  console:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  popup:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8h18M7 12h6"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  down:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+  check:'<path d="M20 6L9 17l-5-5"/>',
+  x:'<path d="M18 6L6 18M6 6l12 12"/>',
+  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>'
+};
+const icon = (k, sz) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:${sz||14}px;height:${sz||14}px">${ICON[k]||ICON.list}</svg>`;
+
+/* ---------------- 菜单 ---------------- */
+/* 三层：服务归属 → 一级模块 → 二级功能，对应项目的 el-menu 三级结构 */
+function renderMenu(){
+  const box = document.getElementById('menu');
+  const q = S.q.toLowerCase();
+  box.innerHTML = '';
+  APP.menu.forEach(surf=>{
+    const wrap = document.createElement('div');
+    wrap.className = 'mgroup';
+    const c = DEP[surf.dep] || '#909399';
+    let hit = 0;
+
+    // 一级：服务归属
+    const h = document.createElement('div');
+    h.className = 'mgroup-h';
+    h.innerHTML = `<span class="bar" style="background:${c}"></span><span>${esc(surf.dep)}</span><span class="cnt">${surf.n}</span>`;
+    wrap.appendChild(h);
+
+    surf.groups.forEach(g=>{
+      const items = g.items.filter(i=>!q || (i.l2+i.l1+i.desc).toLowerCase().includes(q));
+      if(!items.length) return;
+      hit += items.length;
+
+      // 二级：一级模块
+      const h2 = document.createElement('div');
+      h2.className = 'mgroup-h2';
+      h2.innerHTML = `<span>${esc(g.l1)}</span><span class="cnt">${items.length}</span>`;
+      wrap.appendChild(h2);
+
+      // 三级：二级功能
+      items.forEach(it=>{
+        const b = document.createElement('button');
+        b.className = 'mi' + (S.app && S.app.no===it.no ? ' on' : '');
+        b.dataset.no = it.no;
+        const st = ST[it.status] || {c:'#909399'};
+        b.innerHTML = `<span class="t">${esc(it.l2)}</span><span class="dot" style="background:${st.c}" title="${esc(it.status)}"></span>`;
+        b.onclick = ()=>selectApp(it.no);
+        wrap.appendChild(b);
+      });
+    });
+
+    if(hit){
+      if(q && hit < surf.n) h.querySelector('.cnt').textContent = hit + '/' + surf.n;
+      box.appendChild(wrap);
+    }
+  });
+  if(!box.children.length) box.innerHTML = '<div class="empty" style="color:#6b7c93">无匹配菜单</div>';
+}
+
+/* ---------------- 页面 ---------------- */
+function selectApp(no){
+  const a = APP.apps.find(x=>x.no===no);
+  if(!a) return;
+  S.app = a; S.tab = 0;
+  closeDrawer();          // 切换功能时收起抽屉，避免残留上一个功能的行数据
+  renderMenu();
+  document.getElementById('crumb').innerHTML =
+    `<span>${esc(a.dep)}</span>${sep()}<span>${esc(a.l1)}</span>${sep()}<b>${esc(a.l2)}</b>`;
+  document.getElementById('ptitle').innerHTML = esc(a.l2) + shapeFlag(a.shape) + (a.filled ? filledFlag() : '');
+  // 页面说明用清单的「目标描述」（含核心约束）；没有时回退到「功能说明」
+  const g = (a.req && a.req.goal) ? a.req.goal : (a.desc||'');
+  document.getElementById('pdesc').innerHTML = esc(g);
+  renderActions();
+  renderTabs();
+  renderView();
+  // 回到页面顶部。用 scrollTo 而非 scrollIntoView：后者会把 .page 顶到视口 0 位，
+  // 正好被 sticky 顶栏（52px）盖住标题与面包屑
+  window.scrollTo({top:0});
+}
+const sep = () => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>';
+/* 「界面形态」标记：直接取自《功能清单》新增的「界面形态」列 */
+const shapeFlag = (s) => s && s !== '—'
+  ? `<span class="shape-flag" title="《功能清单》「界面形态」列原文">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>${esc(s)}</span>`
+  : '';
+/* 「无独立页面」功能由原型补全界面时给出的角标，指向《功能清单》的「原型待确认」表 */
+const filledFlag = () =>
+  `<span class="filled-flag" title="清单标注为无独立页面，此界面由原型依据「关键字段与取值」补全，详见功能清单「原型待确认」表">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>界面补全</span>`;
+
+function renderActions(){
+  const a = S.app, box = document.getElementById('pact');
+  // [按钮样式, 文案, 图标] —— 样式与项目一致，均为 plain（白底 + 同色边框 + 同色文字）
+  const acts = [];
+  if(a.kind==='list') acts.push(['primary','新增','plus'],['','导出','down']);
+  if(a.kind==='form') acts.push(['primary','保存','check'],['','取消','x']);
+  if(a.kind==='popup') acts.push(['primary','打开弹窗','popup']);
+  if(a.kind==='chart') acts.push(['','导出','down']);
+  box.innerHTML = acts.map(([c,l,i])=>
+    `<button class="btn ${c}" onclick="toast('${l}：原型演示，不写后端')">${icon(i)} ${l}</button>`).join('');
+}
+
+function renderTabs(){
+  const a = S.app, box = document.getElementById('ptabs');
+  box.innerHTML = a.tabs.map((t,i)=>
+    `<button class="${i===S.tab?'on':''}" onclick="S.tab=${i};renderTabs();renderView()">${esc(t.label)}</button>`).join('');
+}
+
+function renderView(){
+  const t = S.app.tabs[S.tab] || S.app.tabs[0];
+  const box = document.getElementById('view');
+  if(t.kind==='list') box.innerHTML = viewList(t);
+  else if(t.kind==='form') box.innerHTML = viewForm(t);
+  else if(t.kind==='popup') box.innerHTML = viewPopup(t);
+  else if(t.kind==='detail') box.innerHTML = viewDetail(t);
+  else if(t.kind==='chart') box.innerHTML = viewChart(t);
+  else if(t.kind==='tree') box.innerHTML = viewTree(t);
+  else if(t.kind==='matrix') box.innerHTML = viewMatrix(t);
+  else if(t.kind==='none') box.innerHTML = viewNone(t);
+  else if(t.kind==='console') box.innerHTML = viewConsole(t);
+  else if(t.kind==='screen') box.innerHTML = viewScreen(t);
+  else if(t.kind==='mobile') box.innerHTML = viewMobile(t);
+  else box.innerHTML = '<div class="card empty">暂无视图</div>';
+  box.insertAdjacentHTML('beforeend', viewRequirement());
+  box.insertAdjacentHTML('beforeend', viewBinds());
+  if(t.kind==='list') renderListBody();
+}
+
+/* ---------------- 视图：需求依据 ----------------
+   来自《功能清单》新增的四列：
+     目标描述（目标 + 核心约束）｜结果描述（状态结果 / 关键数据 / 下游使用方）
+     需求描述（入口 + 操作与响应）｜详细要求（字段要求 + 校验与规则 + 状态流转）
+   原样展示，不做改写，便于逐句核对。 */
+function viewRequirement(){
+  const r = (S.app.req || {});
+  const rows = [];
+  const row = (k, v) => v ? `<div class="req-row"><span class="k">${esc(k)}</span><span class="v">${v}</span></div>` : '';
+  rows.push(row('目标与约束', esc(r.goal||'') + (r.constraint
+    ? '<br><span style="color:var(--warn)">核心约束：</span>' + esc(r.constraint) : '')));
+  if(r.acts && r.acts.length)
+    rows.push(row('操作与响应', '<ul>' + r.acts.map(x=>`<li>${esc(x)}</li>`).join('') + '</ul>'));
+  const res = [];
+  if(r.state) res.push(`<span class="req-tag">状态结果</span>${esc(r.state)}`);
+  if(r.data)  res.push(`<span class="req-tag">关键数据</span>${esc(r.data)}`);
+  if(r.down)  res.push(`<span class="req-tag">下游使用方</span>${esc(r.down)}`);
+  if(res.length) rows.push(row('结果', res.join('<br>')));
+  const det = [];
+  det.push(`<span class="req-tag">字段要求 ${r.fieldN||0} 项</span>`);
+  det.push(`<span class="req-tag">校验与规则 ${r.ruleN||0} 条</span>`);
+  if(r.flow) det.push(`<span class="req-tag">状态流转</span>${esc(r.flow)}`);
+  if(r.rules && r.rules.length)
+    det.push('<ul>' + r.rules.map(x=>`<li>${esc(x)}</li>`).join('') + '</ul>');
+  rows.push(row('详细要求', det.join(' ')));
+  if(!rows.length) return '';
+  return `<div class="card" style="margin-top:14px">
+    <div class="card-h"><h3>需求依据</h3>
+      <span class="sub">原样引自《功能清单》的「目标描述 / 结果描述 / 需求描述 / 详细要求」四列</span></div>
+    <div style="padding:2px 20px 14px">${rows.join('')}</div>
+  </div>`;
+}
+
+/* ---------------- 实体关系控件化 ----------------
+   《功能清单》「实体关系与绑定」工作表逐条写明「在原型上的界面体现」。
+   原型此前只把这段原文列成文字（K01 待确认），这里按原文把控件真正画出来。
+   控件类型由原文关键词判定，原文本身逐句保留在控件上方，便于逐条核对。 */
+const BW_TYPES = [
+  [/穿梭框/, 'transfer', '穿梭框（双向增删）'],
+  [/时间轴播放器/, 'player', '时间轴播放器'],
+  [/追溯链路/, 'trace', '追溯链路'],
+  [/权限树/, 'treemulti', '权限树 + 数据范围'],
+  [/分组树|区域树/, 'treemulti', '树多选'],
+  [/单选下拉|下拉/, 'select', '单选下拉'],
+  [/多选|勾选/, 'multi', '多选'],
+  [/标签列表|标签/, 'taglist', '标签列表'],
+  [/曲线|对照图|快照|任务数|覆盖设备数|数量/, 'mk', '指标 / 快照'],
+  [/时间轴/, 'timeline', '时间轴'],
+  [/租户/, 'tenant', '租户'],
+  [/信息卡|卡片/, 'infocard', '信息卡'],
+  [/列表|表格|分区/, 'mini', '列表 / 分区表'],
+  [/生效策略及来源|来源|继承自|反查|覆盖的设备分组|消息进入的管道|当前使用算法|可影响的设备范围|可能处理该设备的节点/, 'srcchain', '来源 / 反查链路'],
+];
+
+function demo(){
+  return (APP && APP.demo) || {};
+}
+function bwItems(arr, checked){
+  const a = arr || [];
+  return a.map((x,i)=>`<label class="chk"><input type="checkbox" ${(checked||[]).indexOf(i)>=0?'checked':''}>${esc(x)}</label>`).join('');
+}
+function bwTransfer(){
+  const d = demo();
+  const box = (title, items, checked)=>`<div class="col"><div class="ch">${esc(title)}（${items.length}）</div>
+    <div class="cb">${bwItems(items, checked)}</div></div>`;
+  return `<div class="transfer">
+    ${box('可选成员', (d.group||[]).slice(0,5), [0,1])}
+    <div class="mid">
+      <button class="btn sm" onclick="toast('已移入（原型演示）')" aria-label="移入">→</button>
+      <button class="btn sm" onclick="toast('已移出（原型演示）')" aria-label="移出">←</button>
+    </div>
+    ${box('已选成员', (d.cam||[]).slice(0,3), [0])}
+  </div>`;
+}
+function bwTreeMulti(){
+  const d = demo();
+  const tree = (title, items, checked)=>`<div class="tbox"><h5>${esc(title)}</h5>${bwItems(items, checked)}</div>`;
+  return `<div class="treemulti">
+    ${tree('分组树', d.group||[], [0])}
+    ${tree('区域树', d.region||[], [1])}
+    ${tree('设备类型', d.dtype||[], [0,2])}
+  </div>`;
+}
+function bwMulti(clause){
+  const d = demo();
+  const c = clause || '';
+  const chipset = (title, items, checked)=>`<div style="margin-bottom:9px"><div class="bwcap"><b>${esc(title)}</b></div>
+    <div class="chipset">${(items||[]).map((x,i)=>`<label class="${(checked||[]).indexOf(i)>=0?'on':''}">
+      <input type="checkbox" ${(checked||[]).indexOf(i)>=0?'checked':''}>${esc(x)}</label>`).join('')}</div></div>`;
+  const out = [];
+  if(/通知范围/.test(c)) out.push(chipset('通知范围', d.level||[], [1]));
+  if(/触达方式|渠道/.test(c)) out.push(chipset('触达方式（渠道）', d.chType||[], [0,1]));
+  if(/Topic/i.test(c)) out.push(chipset('Topic', d.topic||[], [0]));
+  if(/分组/.test(c)) out.push(chipset('设备分组', d.group||[], [0]));
+  if(!out.length) out.push(chipset('可选值（多选）', (d.topic||[]).concat((d.consumer||[]).slice(0,2)), [0,4]));
+  return out.join('');
+}
+function bwSrcChain(b){
+  const chain = (b && b.chain) ? b.chain : '';
+  const segs = String(chain).split(/\s*→\s*|\s*←\s*/).filter(Boolean);
+  const steps = segs.map(s=>{
+    const m = s.match(/^(.*?)\s*\((.*?)\)\s*$/);
+    const name = m ? m[1] : s;
+    const how = m ? m[2] : '';
+    return {name, how};
+  });
+  const items = steps.map((s,i)=>`${i?'<span class="arw">→</span>':''}
+    <span class="step" onclick="toast('打开「${esc(s.name)}」（原型演示）')">${esc(s.name)}${
+      s.how?`<span style="color:var(--muted);font-size:11px">（${esc(s.how)}）</span>`:''}</span>`).join('');
+  const d = demo();
+  return `<div class="trace">${items}</div>
+    <div class="bwsrc" style="margin-top:8px">来源与反查结果（示意）：
+      ${esc((d.group||[])[0]||'')} → ${esc((d.topic||[])[0]||'')} ← ${esc((d.node||[])[0]||'')}；
+      直配显示策略名，继承显示「继承自 ${esc((d.group||[])[0]||'')}」并可点击跳转。</div>`;
+}
+function bwTenant(){
+  const d = demo();
+  return `<div class="fgrid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+    <div class="field"><label>当前租户（顶部常驻）</label>
+      <input value="临江林场" readonly>
+      <div class="hint">登录后顶部显示当前租户名；跨租户不可见，切换仅超管可用</div></div>
+    <div class="field"><label>切换查看租户（仅超管）</label>
+      <select><option>临江林场</option>${(d.region||[]).map(r=>`<option>${esc(r)}林场</option>`).join('')}</select>
+      <div class="hint">租户管理页可切换查看，仅超管可见该入口</div></div>
+  </div>`;
+}
+function bwSelect(){
+  const d = demo();
+  const opts = (d.consumer||[]).concat(d.algo||[]);
+  return `<div class="fgrid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+    <div class="field"><label>选择项（单选）</label>
+      <select>${opts.map((o,i)=>`<option${i===0?' selected':''}>${esc(o)}</option>`).join('')}</select>
+      <div class="hint">按原文：不允许选择已被其他管道占用的组 / 显示名称与版本</div></div>
+  </div>`;
+}
+function bwTagList(){
+  const d = demo();
+  const t = (x, ghost)=>`<span class="t${ghost?' ghost':''}" onclick="toast('${esc(x)}')">${esc(x)}</span>`;
+  return `<div class="taglist">
+    ${(d.group||[]).map(x=>t(x)).join('')}
+    ${(d.topic||[]).slice(0,3).map(x=>t(x,true)).join('')}
+  </div>`;
+}
+function bwMini(){
+  const d = demo();
+  const rows = (d.node||[]).slice(0,4).map((n,i)=>`<tr><td class="mono">${esc(n)}</td>
+    <td class="mono">${esc((d.consumer||[])[i]||'—')}</td><td>分区-${i}</td>
+    <td class="mono">${12040+i*37}</td><td>${(i+1)*3}</td><td>在线</td></tr>`).join('');
+  return `<table class="mini"><thead><tr><th>节点</th><th>消费组</th><th>分区</th><th>位点</th><th>积压</th><th>状态</th></tr></thead>
+    <tbody>${rows}</tbody></table>`;
+}
+function bwPlayer(){
+  const d = demo();
+  const shots = ['09:12:00','09:12:05','09:12:10','缺失帧','09:12:20','09:12:25'].map((t,i)=>{
+    const miss = t==='缺失帧';
+    const reuse = i===4;
+    return `<div class="shot${reuse?' reuse':''}">
+      <div class="ph${miss?' miss':''}">${miss?'缺失':(reuse?'复用':'画面')}</div>
+      <div class="cap">${esc(t)}${reuse?' · 复用':''}</div></div>`;
+  }).join('');
+  return `<div class="player">${shots}</div>
+    <div class="bwsrc" style="margin-top:6px">按时间排列缩略图；缺失处留空并标注；复用帧用不同颜色标识。</div>`;
+}
+function bwTimeline(){
+  const steps = ['生成','派发','签到','处置','提交','复核','闭环'];
+  return `<ul class="tl" style="margin-top:2px">${steps.map((s,i)=>`<li><b>${esc(s)}</b>
+    <span>${i<3?'已完成':'待执行'} · 2026-11-18 ${(9+i).toString().padStart(2,'0')}:${(10+i*7).toString().padStart(2,'0')}</span></li>`).join('')}</ul>`;
+}
+function bwTrace(){
+  const steps = ['告警','判定依据','识别调用记录','原始画面'];
+  return `<div class="trace">${steps.map((s,i)=>`${i?'<span class="arw">→</span>':''}
+    <span class="step" onclick="toast('打开「${esc(s)}」（原型演示）')">${esc(s)}</span>`).join('')}</div>`;
+}
+function bwMk(){
+  const d = demo();
+  return `<div class="mks">
+    <div class="mk"><div class="k">正在处理的任务数</div><div class="v mono">128</div><div class="d">node-01 · 分区-0</div></div>
+    <div class="mk"><div class="k">覆盖设备数</div><div class="v mono">${(d.cam||[]).length * 37}</div><div class="d">继承自一号分组</div></div>
+    <div class="mk"><div class="k">触发时水位快照</div><div class="v mono">86%</div><div class="d">CPU · 熔断阈值 85%</div></div>
+  </div>`;
+}
+function bwInfoCard(){
+  const d = demo();
+  return `<div class="infocard"><div class="av">${esc((d.dtype||['设备'])[0])}</div>
+    <div><div class="m1 mono">${esc((d.cam||[])[0]||'')}</div>
+    <div class="m2">${esc((d.region||[])[0]||'')} · ${esc((d.group||[])[0]||'')} · 状态流转自动携带设备编号与安装位置</div></div>
+    <button class="btn sm" style="margin-left:auto" onclick="toast('跳转设备详情（原型演示）')">查看详情</button></div>`;
+}
+function bwRender(type, clause, b){
+  if(type==='transfer') return bwTransfer();
+  if(type==='treemulti') return bwTreeMulti();
+  if(type==='multi') return bwMulti(clause);
+  if(type==='select') return bwSelect();
+  if(type==='taglist') return bwTagList();
+  if(type==='mini') return bwMini();
+  if(type==='player') return bwPlayer();
+  if(type==='timeline') return bwTimeline();
+  if(type==='trace') return bwTrace();
+  if(type==='mk') return bwMk();
+  if(type==='infocard') return bwInfoCard();
+  if(type==='srcchain') return bwSrcChain(b);
+  if(type==='tenant') return bwTenant();
+  return '';
+}
+/* 按「界面体现」原文切句 → 逐句判定控件类型 → 画出控件 */
+function bwWidgets(uiText, b){
+  const clauses = String(uiText||'').split(/[；;]/).map(s=>s.trim()).filter(Boolean);
+  const out = [];
+  clauses.forEach(c=>{
+    const hit = BW_TYPES.find(x=>x[0].test(c));
+    if(!hit) return;
+    const [, type, label] = hit;
+    out.push(`<div class="bwitem">
+      <div class="bwcap"><b>${esc(label)}</b><span>原文依据：${esc(c)}</span></div>
+      ${bwRender(type, c, b)}</div>`);
+  });
+  return out.join('');
+}
+
+/* ---------------- 视图：实体关系与绑定 ----------------
+   内容来自《功能清单》的「实体关系与绑定」工作表：
+   该表逐条写明「在原型上的界面体现」，这里把落到本页的关系原样展示，
+   并按原文把对应控件画出来。 */
+function viewBinds(){
+  const a = S.app;
+  const bs = a.binds || [];
+  if(!bs.length) return '';
+  const rows = bs.map(b=>`<tr>
+    <td class="mono" style="width:56px">${esc(b.no)}</td>
+    <td style="text-align:left;width:150px"><b style="color:var(--ink)">${esc(b.name)}</b>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:2px">${esc(b.form)}</div></td>
+    <td class="mono" style="text-align:left;width:180px;font-size:11.5px">${esc(b.chain)}</td>
+    <td style="text-align:left;font-size:12px">${esc(b.how)}</td>
+    <td style="text-align:left;font-size:12px">${esc(b.ui)}</td>
+    <td style="width:76px"><span class="tag ${b.status==='已具备'?'ok':b.status==='待建设'?'danger':'warn'}">${esc(b.status)}</span></td>
+  </tr>`).join('');
+  const cards = bs.map((b,i)=>{
+    const w = bwWidgets(b.ui, b);
+    const types = b.ui.split(/[；;]/).map(s=>s.trim()).filter(Boolean)
+      .map(c=>{ const h = BW_TYPES.find(x=>x[0].test(c)); return h?h[2]:null; })
+      .filter(Boolean);
+    const uniq = [...new Set(types)];
+    return `<details class="bw"${i===0?' open':''}>
+      <summary><span class="bwno">${esc(b.no)}</span><span>${esc(b.name)}</span>
+        <span class="bwtype">${uniq.length?uniq.join(' · '):'控件待确认'}</span></summary>
+      <div class="bwbody">
+        <div class="bwsrc"><b>建立方式：</b>${esc(b.how)}</div>
+        ${w||'<div class="bwsrc">该条原文未描述具体控件形态，待业务确认（已登记 K01）。</div>'}
+      </div></details>`;
+  }).join('');
+  return `<div class="card" style="margin-top:14px">
+    <div class="card-h"><h3>关联关系</h3>
+      <span class="sub">来自《功能清单》「实体关系与绑定」工作表，共 ${bs.length} 条落到本页</span></div>
+    <div style="overflow-x:auto"><table class="tbl" style="table-layout:fixed;min-width:100%"><thead><tr>
+      <th style="width:56px">编号</th><th style="width:150px">关系</th><th style="width:180px">绑定链路</th>
+      <th>建立方式</th><th>本页面上的体现</th><th style="width:76px">状态</th>
+    </tr></thead><tbody>${rows}</tbody></table></div>
+    <div style="padding:12px 20px 4px"><h4 style="font-size:12.5px;font-weight:600;margin-bottom:2px">界面体现（按原文画出的控件）</h4>
+      <div style="font-size:11.5px;color:var(--muted);margin-bottom:10px">
+        下列控件按《功能清单》「实体关系与绑定」的「在原型上的界面体现」原文逐句实现；原文同时保留在控件上方，可逐条核对。</div>
+      ${cards}</div>
+    <div class="note-src" style="margin:10px 20px 16px">绑定链路中括号内为建立方式；「间接绑定」表示两端没有直接配置项，需经中间实体接通。</div>
+  </div>`;
+}
+
+/* ---------------- 视图：工作台 / 看板 ----------------
+   指标名直接取自《功能清单》「入口与页面要素」原文中的「指标卡片（…）」，
+   数值与要素列表为示意；原文整段保留在页尾，便于逐句核对。 */
+function viewConsole(t){
+  const a = S.app;
+  const entry = a.entry || '';
+  const km = entry.match(/指标卡片[^（]*（([^）]+)）/);
+  const names = km ? km[1].split(/\s*\/\s*/).map(s=>s.trim()).filter(Boolean) : [];
+  const DEMO = ['12','6','98%','3','28','1,204','97.8%','6'];
+  const kpis = names.map((n,i)=>`<div class="kpi">
+    <div class="k">${esc(n)}</div><div class="v mono">${DEMO[i % DEMO.length]}</div>
+    <div class="d">示意数据</div></div>`).join('');
+  const fs = t.fields || [];
+  const related = (a.related||[]).filter(x=>x && x!=='—');
+  return `<div class="kpis">${kpis}</div>
+  <div class="card"><div class="card-h"><h3>本页要素</h3>
+    <span class="sub">取自《功能清单》「关键字段与取值」</span></div>
+    <div class="dbody">
+      <div class="dgrid">${fs.map(f=>`<dl class="drow"><dt>${esc(f[0])}</dt>
+        <dd>${esc(f[1]||'—')}</dd></dl>`).join('')}</div>
+      ${related.length?`<div style="margin-top:14px">
+        <h4 style="font-size:12.5px;font-weight:600;margin-bottom:8px">可直达功能</h4>
+        <div class="rel">${related.map(r=>`<button onclick="jumpTo('${esc(r)}')">${esc(r)}</button>`).join('')}</div></div>`:''}
+      <div class="note-src">页面构成（原文）：${esc(entry)}</div>
+    </div></div>`;
+}
+
+/* ---------------- 视图：列表（真实交互） ----------------
+   交互口径：关键字做全列匹配，筛选项取自该列实际取值（不臆造选项），
+   行勾选后出现批量操作条，分页可点击切换，无匹配时给空状态。
+   行数据仍是《功能清单》派生出的示意行，仅演示交互链路。 */
+const PAGE_SIZE = 5;
+function listState(){
+  const key = S.app.no + '#' + S.tab;
+  if(!S.listState[key]) S.listState[key] = {q:'', filters:{}, sel:[], page:1};
+  return S.listState[key];
+}
+function listRows(t){
+  const st = listState();
+  const cols = t.columns||[], rows = t.rows||[];
+  const q = (st.q||'').toLowerCase();
+  return rows.map((r,i)=>({r:r,i:i})).filter(function(o){
+    if(q){
+      const hit = cols.some(c=>String(o.r[c]==null?'':o.r[c]).toLowerCase().indexOf(q)>=0);
+      if(!hit) return false;
+    }
+    for(const c in st.filters){
+      const v = st.filters[c];
+      if(v && v!=='全部' && String(o.r[c]==null?'':o.r[c])!==v) return false;
+    }
+    return true;
+  });
+}
+function filterOptions(t, c){
+  const seen = {};
+  (t.rows||[]).forEach(function(r){
+    const v = r[c];
+    if(v!=null && v!=='' && !seen[String(v)]) seen[String(v)] = 1;
+  });
+  return Object.keys(seen).slice(0,8);
+}
+function viewList(t){
+  const cols = t.columns || [];
+  const st = listState();
+  const filters = cols.slice(0,3);
+  const note = t.note ? `<div class="note-src">${esc(t.note)}</div>` : '';
+  return `<div class="card">
+    <div class="toolbar">
+      <div class="filter"><label>关键字</label>
+        <input id="lq" type="search" value="${esc(st.q||'')}" placeholder="搜索${esc(cols[0]||'列表')}等字段"
+          style="min-width:170px" aria-label="列表关键字搜索" oninput="listQuery()"></div>
+      ${filters.map(c=>`<div class="filter"><label>${esc(c)}</label>
+        <select data-fcol="${esc(c)}" aria-label="${esc(c)}筛选" onchange="listQuery()">
+          <option value="">全部</option>
+          ${filterOptions(t,c).map(o=>`<option value="${esc(o)}"${st.filters[c]===o?' selected':''}>${esc(o)}</option>`).join('')}
+        </select></div>`).join('')}
+      <div class="filter"><label>时间</label><input type="text" value="近 7 天" style="min-width:110px" aria-label="时间范围"></div>
+      <button class="btn sm" style="margin-left:auto" onclick="listQuery()">查询</button>
+      <button class="btn sm" onclick="listReset()">重置</button>
+    </div>
+    <div class="batchbar" id="batchbar">
+      <span>已选择 <b id="batchn">0</b> 项</span>
+      <button class="btn sm" onclick="batchAct('批量导出')">批量导出</button>
+      <button class="btn sm danger" onclick="batchAct('批量删除')">批量删除</button>
+      <button class="btn sm sp" onclick="clearSel()">取消选择</button>
+    </div>
+    <div class="tblwrap">
+      <table class="tbl">
+        <thead><tr>
+          <th class="cell-chk"><input type="checkbox" id="chkall" aria-label="全选当前页" onchange="toggleAll(this.checked)"></th>
+          ${cols.map(c=>`<th>${esc(c)}</th>`).join('')}
+        </tr></thead>
+        <tbody id="ltbody"></tbody>
+      </table>
+    </div>
+    <div class="pager" id="lpager"></div>
+  </div>${note}`;
+}
+/* 列表表体 / 分页 / 批量条单独刷新，避免整页重绘导致搜索框失焦 */
+function renderListBody(){
+  const t = S.app.tabs[S.tab];
+  if(!t || t.kind!=='list') return;
+  const body = document.getElementById('ltbody');
+  if(!body) return;
+  const st = listState();
+  const cols = t.columns||[];
+  const all = listRows(t);
+  const total = all.length;
+  const srcTotal = (t.rows||[]).length;
+  const pages = Math.max(1, Math.ceil(total/PAGE_SIZE));
+  if(st.page>pages) st.page = pages;
+  if(st.page<1) st.page = 1;
+  const start = (st.page-1)*PAGE_SIZE;
+  const pageRows = all.slice(start, start+PAGE_SIZE);
+
+  if(!total){
+    const noData = srcTotal === 0;
+    body.innerHTML = `<tr><td colspan="${cols.length+1}" style="padding:0">
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">${noData
+          ? '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h8"/>'
+          : '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4.3-4.3"/>'}</svg>
+        <div class="t">${noData ? '暂无数据' : '未找到匹配数据'}</div>
+        <div class="d">${noData ? '《功能清单》未给该界面定义字段，原型不臆造数据'
+          : `关键字「${esc(st.q||'（空）')}」与当前筛选条件组合下没有记录`}</div>
+        ${noData ? '' : '<button class="btn sm" onclick="listReset()">清除筛选条件</button>'}
+      </div></td></tr>`;
+  } else {
+    body.innerHTML = pageRows.map(function(o){
+      const r = o.r;
+      const on = st.sel.indexOf(o.i)>=0;
+      return `<tr data-row="${o.i}" class="${on?'sel-row':''}">
+        <td class="cell-chk"><input type="checkbox" data-sel="${o.i}" ${on?'checked':''} aria-label="选择第 ${o.i+1} 行"></td>
+        ${cols.map(c=>{
+          const v = r[c]==null?'':r[c];
+          const tag = /状态|等级|结论/.test(c) ? ' <span class="tag '+tagCls(v)+'">'+esc(v)+'</span>' : esc(v);
+          return `<td>${/操作/.test(c)?'<span class="act">查看</span><span class="act">编辑</span>':tag}</td>`;
+        }).join('')}
+      </tr>`;
+    }).join('');
+  }
+
+  const pg = document.getElementById('lpager');
+  if(pg){
+    let h = `<span>共 <b class="mono">${total}</b> 条${total!==srcTotal?` <span style="color:var(--muted)">（原始 ${srcTotal} 条）</span>`:''}</span><div class="pg">`;
+    h += `<span class="${st.page>1?'':'dis'}" onclick="listPage(${st.page-1})" onkeydown="pgKey(event,${st.page-1})" role="button" tabindex="${st.page>1?0:-1}" aria-label="上一页"${st.page>1?'':' aria-disabled="true"'}>‹</span>`;
+    for(let p=1;p<=pages;p++)
+      h += `<span class="${p===st.page?'on':''}" onclick="listPage(${p})" onkeydown="pgKey(event,${p})" role="button" tabindex="0" aria-label="第 ${p} 页"${p===st.page?' aria-current="page"':''}>${p}</span>`;
+    h += `<span class="${st.page<pages?'':'dis'}" onclick="listPage(${st.page+1})" onkeydown="pgKey(event,${st.page+1})" role="button" tabindex="${st.page<pages?0:-1}" aria-label="下一页"${st.page<pages?'':' aria-disabled="true"'}>›</span>`;
+    h += `</div>`;
+    pg.innerHTML = h;
+  }
+
+  const bb = document.getElementById('batchbar');
+  if(bb){
+    bb.classList.toggle('on', st.sel.length>0);
+    const n = document.getElementById('batchn');
+    if(n) n.textContent = st.sel.length;
+  }
+  const ca = document.getElementById('chkall');
+  if(ca){
+    const ids = pageRows.map(o=>o.i);
+    ca.checked = ids.length>0 && ids.every(i=>st.sel.indexOf(i)>=0);
+    ca.indeterminate = ids.some(i=>st.sel.indexOf(i)>=0) && !ca.checked;
+  }
+  body.querySelectorAll('[data-row]').forEach(function(tr){
+    tr.onclick = function(e){
+      if(e.target.closest('.act') || e.target.closest('.cell-chk')) return;
+      openDrawer(tr.dataset.row);
+    };
+  });
+  body.querySelectorAll('[data-sel]').forEach(function(cb){
+    cb.onchange = function(){
+      const i = parseInt(cb.dataset.sel,10);
+      const k = st.sel.indexOf(i);
+      if(cb.checked && k<0) st.sel.push(i);
+      if(!cb.checked && k>=0) st.sel.splice(k,1);
+      renderListBody();
+    };
+  });
+}
+function listQuery(){
+  const st = listState();
+  const q = document.getElementById('lq');
+  st.q = q ? String(q.value||'').trim() : '';
+  document.querySelectorAll('#view .filter select[data-fcol]').forEach(function(sel){
+    st.filters[sel.dataset.fcol] = sel.value || '';
+  });
+  st.page = 1;
+  renderListBody();
+}
+function listReset(){
+  const st = listState();
+  st.q = ''; st.filters = {}; st.sel = []; st.page = 1;
+  const q = document.getElementById('lq');
+  if(q) q.value = '';
+  document.querySelectorAll('#view .filter select[data-fcol]').forEach(function(sel){ sel.value = ''; });
+  renderListBody();
+  toast('已重置筛选条件');
+}
+function listPage(p){
+  const st = listState();
+  const t = S.app.tabs[S.tab];
+  const pages = Math.max(1, Math.ceil(listRows(t).length/PAGE_SIZE));
+  if(p<1 || p>pages) return;
+  st.page = p;
+  renderListBody();
+}
+/* 分页按钮的键盘操作：span 不会自动响应 Enter/Space，这里补齐 */
+function pgKey(e, p){
+  if(e.key==='Enter' || e.key===' ' || e.key==='Spacebar'){ e.preventDefault(); listPage(p); }
+}
+function toggleAll(on){
+  const st = listState();
+  const t = S.app.tabs[S.tab];
+  const all = listRows(t);
+  const start = (st.page-1)*PAGE_SIZE;
+  all.slice(start, start+PAGE_SIZE).forEach(function(o){
+    const k = st.sel.indexOf(o.i);
+    if(on && k<0) st.sel.push(o.i);
+    if(!on && k>=0) st.sel.splice(k,1);
+  });
+  renderListBody();
+}
+function clearSel(){ listState().sel = []; renderListBody(); }
+function batchAct(name){
+  const st = listState();
+  if(!st.sel.length){ toast('请先勾选要操作的记录'); return; }
+  toast(`${name}：已选 ${st.sel.length} 项（原型演示，不写后端）`);
+  if(name === '批量删除'){ st.sel = []; renderListBody(); }
+}
+function tagCls(v){
+  const s = String(v);
+  if(['在线','已闭环','正常','已具备','无','否'].includes(s)) return 'ok';
+  if(['离线','紧急','故障','异常'].includes(s)) return 'danger';
+  if(['重要','处理中','待复核','待派单','已派发'].includes(s)) return 'warn';
+  return 'blue';
+}
+
+/* ---------------- 视图：表单 ---------------- */
+function viewForm(t){
+  const groups = t.groups || [{name:'基础信息', fields:t.fields||[]}];
+  const ctx = groups.reduce(function(a,g){ return a.concat(g.fields||[]); }, []);
+  const note = t.note ? `<div class="note-src" style="margin:0 20px 16px">${esc(t.note)}</div>` : '';
+  return `<div class="card">
+    <div class="form">
+      ${groups.map((g,gi)=>`
+        <div class="fgroup"><h4>${esc(g.name)}</h4>
+          <div class="fgrid">
+            ${(g.fields||[]).map(f=>fieldHtml(f, ctx)).join('')}
+          </div>
+        </div>`).join('')}
+    </div>
+    ${note}
+    <div id="valbar-host"></div>
+    <div class="formfoot">
+      <button class="btn" onclick="toast('已保存草稿')">保存草稿</button>
+      <button class="btn primary" onclick="submitForm()">保存并生效</button>
+    </div>
+  </div>`;
+}
+/* 字段取值域：从「类型」列的枚举写法 [a / b / c] 中解析，用于条件必填判定 */
+function optList(g){
+  const m = String((g||[])[1]||'').match(/\[([^\]]+)\]/);
+  return m ? m[1].split('/').map(s=>s.trim()) : [];
+}
+/* 必填口径：取自《功能清单》「关键字段与取值」的类型列原文
+   —— 「必填」为无条件必填；「XX必填」（如「通道级必填」）为条件必填，
+      条件即同表内取值域含 XX 的那个字段（如 策略范围 = 通道级）。 */
+function reqInfo(f, ctx){
+  const type = String((f||[])[1]||'');
+  const desc = String((f||[])[3]||'');
+  let cond = '';
+  const cm = type.match(/([一-龥]{2,6})必填/);
+  if(cm){
+    const q = cm[1];
+    const dep = (ctx||[]).filter(g=>g!==f).find(g=>optList(g).indexOf(q)>=0);
+    if(dep) cond = dep[0] + '|' + q;
+  }
+  let required = false;
+  if(cond) required = true;
+  else if(/必填/.test(type)) required = true;
+  else if(/必填|不能为空|缺项不能提交/.test(desc)) required = true;
+  return {required, cond};
+}
+function fieldHtml(f, ctx){
+  const [name, type, dflt, desc, ctrl, opts, binds] = f;
+  let ctl = '';
+  if(ctrl==='select'){
+    ctl = `<select>${(opts&&opts.length?opts:['选项一','选项二']).map(o=>`<option${o===dflt?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+  } else if(ctrl==='textarea'){
+    ctl = `<textarea placeholder="${esc(desc||'')}">${esc(dflt||'')}</textarea>`;
+  } else if(ctrl==='switch'){
+    ctl = `<span class="switch${dflt==='是'?' on':''}"><i></i><span style="font-size:12.5px;color:var(--muted)">${esc(dflt||'关闭')}</span></span>`;
+  } else if(ctrl==='upload'){
+    ctl = `<div class="upload">点击或拖拽上传文件</div>`;
+  } else if(ctrl==='number'){
+    ctl = `<input type="number" value="${esc(dflt||'')}">`;
+  } else if(ctrl==='datetime'){
+    ctl = `<input type="text" value="${esc(dflt||'')}" placeholder="2026-11-18 00:00:00">`;
+  } else if(ctrl==='readonly'){
+    ctl = `<input value="${esc(dflt||'—')}" readonly>`;
+  } else {
+    ctl = `<input value="${esc(dflt||'')}" placeholder="${esc(desc||'')}">`;
+  }
+  const ri = reqInfo(f, ctx);
+  const required = ri.required;
+  const cond = ri.cond;
+  const req = required ? '<span class="req">*</span>' : '';
+  const condTxt = cond ? `条件必填：${esc(cond.split('|')[0])} = ${esc(cond.split('|')[1])} 时必填` : '';
+  const bindTip = (binds&&binds.length)
+    ? `<div class="bind-tip">${binds.map(b=>`<span class="mono">${esc(b.no)}</span> ${esc(b.name)}｜绑定链路 ${esc(b.chain)}`).join('<br>')}</div>` : '';
+  const reqAttr = required ? (cond ? ` data-req-cond="${esc(cond)}"` : ' data-req="1"') : '';
+  const errMsg = required
+    ? (cond
+      ? `<div class="errmsg">「${esc(name)}」在 ${esc(cond.split('|')[0])} = ${esc(cond.split('|')[1])} 时为必填项</div>`
+      : `<div class="errmsg">「${esc(name)}」为必填项，填写后才能提交</div>`)
+    : '';
+  return `<div class="field"${reqAttr}><label for="">${esc(name)}${req}</label>${ctl}
+    ${desc||condTxt?`<div class="hint">${esc(desc||'')}${condTxt?`<br>${esc(condTxt)}`:''}</div>`:''}${bindTip}
+    ${errMsg}</div>`;
+}
+
+/* ---------------- 表单提交校验 ----------------
+   校验口径来自《功能清单》「关键字段与取值」的类型列原文：
+   标「必填」的字段提交时必须非空；标「XX必填」的按同表取值域判定条件是否命中。
+   未通过时高亮并给出清单原文作为校验依据。 */
+function submitForm(scopeSel, hostSel){
+  const form = document.querySelector(scopeSel || '#view .form');
+  const host = document.querySelector(hostSel || '#valbar-host');
+  if(!form || !host) return;
+  const errs = [];
+  form.querySelectorAll('.field[data-req="1"], .field[data-req-cond]').forEach(f=>{
+    const c = f.querySelector('input,select,textarea');
+    if(!c) return;                      // 开关 / 上传控件无空值态
+    let need = f.getAttribute('data-req') === '1';
+    const cond = f.getAttribute('data-req-cond');
+    if(!need && cond){
+      const parts = cond.split('|');
+      const dep = Array.prototype.slice.call(form.querySelectorAll('.field')).find(function(x){
+        const lb = x.querySelector('label');
+        return lb && lb.textContent.replace('*','').trim() === parts[0];
+      });
+      const dc = dep ? dep.querySelector('input,select,textarea') : null;
+      need = dc && String(dc.value||'').trim() === parts[1];
+    }
+    const label = (f.querySelector('label')||{}).textContent || '';
+    const bad = need && !String(c.value||'').trim();
+    f.classList.toggle('err', bad);
+    if(bad) errs.push(label.replace('*','').trim());
+  });
+  const rules = (S.app && S.app.rules && S.app.rules!=='—') ? S.app.rules : '';
+  if(errs.length){
+    host.innerHTML = `<div class="valbar err"><b>提交未通过：</b>${errs.length} 个必填项未填写 —— ${esc(errs.join('、'))}`
+      + (rules?`<br>校验依据（清单「业务规则与校验」原文）：${esc(rules)}`:'') + `</div>`;
+    const first = form.querySelector('.field.err input, .field.err select, .field.err textarea');
+    if(first) first.focus();
+    toast('有 ' + errs.length + ' 个必填项未填写');
+  } else {
+    host.innerHTML = `<div class="valbar ok">校验通过，已保存（原型演示，不写后端）</div>`;
+    toast('已保存（原型演示，不写后端）');
+  }
+}
+
+/* ---------------- 视图：弹窗面板 ----------------
+   《功能清单》新增的「界面形态」列里有一类功能写明是「弹窗」——
+   它们没有独立页面，以弹层形式挂在别的页面上。此处按弹窗形态呈现。 */
+function viewPopup(t){
+  const groups = t.groups || [{name:'弹窗字段', fields:t.fields||[]}];
+  const ctx = groups.reduce(function(a,g){ return a.concat(g.fields||[]); }, []);
+  const a = S.app;
+  return `<div class="card">
+    <div class="card-h"><h3>弹窗面板</h3>
+      <span class="sub">清单「界面形态」列标注为「弹窗」——本功能无独立页面，以弹层形式挂在业务页面之上</span></div>
+    <div class="popup-host">
+      <div class="popup-h">${icon('popup',15)}<b>${esc(a.l2)}</b>
+        <span class="popup-x" onclick="toast('关闭弹窗（原型演示）')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></span></div>
+      <div class="popup-body">
+        ${groups.map(g=>`
+          <div class="fgroup"><h4>${esc(g.name)}</h4>
+            <div class="fgrid">${(g.fields||[]).map(f=>fieldHtml(f, ctx)).join('')}</div>
+          </div>`).join('')}
+        <div id="popval"></div>
+      </div>
+      <div class="formfoot" style="padding:0 20px 18px">
+        <button class="btn" onclick="toast('已取消（原型演示）')">取消</button>
+        <button class="btn primary" onclick="submitForm('#view .popup-body', '#popval')">确定</button>
+      </div>
+    </div>
+    <div class="note-src">弹窗的宿主页面与触发按钮取自该功能「入口与页面要素」原文：${esc(a.entry||'')}</div>
+  </div>`;
+}
+
+/* ---------------- 视图：详情 ---------------- */
+/* ---------------- 状态流转（可操作） ----------------
+   状态序列取自《功能清单》「状态流转」列。当前状态可推进 / 回退，
+   推进后时间线与页头状态标签同步变化。 */
+function flowStates(){
+  const a = S.app;
+  const raw = (a.flow && a.flow!=='—') ? a.flow.split(/[→>]/).map(x=>x.trim()).filter(Boolean) : [];
+  if(!raw.length) return {states:[], idx:-1, note:''};
+  // 状态名与括号说明分离：「在线（由取流结果自动流转…）」→ 状态名「在线」，说明另存
+  const states = raw.map(x=>x.replace(/[（(][^）)]*[）)]\s*$/,'').trim() || x);
+  const note = raw.join(' ').match(/[（(][^）)]*[）)]\s*$/);
+  if(S.flowIdx[a.l2]===undefined) S.flowIdx[a.l2] = Math.min(1, states.length-1);
+  return {states, idx:S.flowIdx[a.l2], note: note ? note[0] : ''};
+}
+function advanceFlow(){
+  const a = S.app;
+  const {states, idx} = flowStates();
+  if(idx < 0 || idx >= states.length-1){ toast('已到终态「'+states[states.length-1]+'」'); return; }
+  S.flowIdx[a.l2] = idx + 1;
+  renderView();
+  toast('状态已推进到「'+states[idx+1]+'」');
+}
+function resetFlow(){
+  const a = S.app;
+  const {states, idx} = flowStates();
+  if(idx <= 0){ toast('已在初始状态'); return; }
+  S.flowIdx[a.l2] = idx - 1;
+  renderView();
+  toast('已回退到「'+states[idx-1]+'」');
+}
+function viewDetail(t){
+  const a = S.app;
+  const rel = (a.related||[]).filter(x=>x!=='—');
+  const {states, idx, note} = flowStates();
+  const cur = idx>=0 ? states[idx] : '';
+  const TIMES = ['2026-11-18 09:12:30','2026-11-18 09:40:05','2026-11-18 10:02:44',
+                 '2026-11-18 10:26:10','2026-11-18 11:02:44','2026-11-18 11:30:18'];
+  const tl = states.length ? `<div style="margin-top:18px">
+      <h4 style="font-size:12.5px;font-weight:600;margin-bottom:8px">状态流转</h4>
+      <ul class="tl">${states.map((x,i)=>{
+        const cls = i<idx ? 'done' : (i===idx ? 'cur' : 'todo');
+        const when = i<idx ? TIMES[Math.min(i,TIMES.length-1)] : (i===idx ? '当前状态' : '待执行');
+        return `<li class="${cls}"><b>${esc(x)}</b><span>${when}</span></li>`;
+      }).join('')}</ul>
+      <div class="flowbar">
+        <span class="cur">当前状态：<b>${esc(cur||'—')}</b></span>
+        ${(idx>=0 && idx<states.length-1)
+          ? `<button class="btn sm primary" onclick="advanceFlow()">推进到「${esc(states[idx+1])}」</button>` : ''}
+        ${idx>0 ? `<button class="btn sm" onclick="resetFlow()">回退一步</button>` : ''}
+        ${(idx>=0 && idx>=states.length-1) ? `<span class="tag ok">已到终态</span>` : ''}
+        <span style="color:var(--muted);font-size:11.5px">状态序列取自《功能清单》「状态流转」列${note?`，${esc(note)}`:''}</span>
+      </div></div>` : '';
+  // 记录状态字段与当前流转态保持一致（避免页头标签与明细取值打架）
+  const valOf = f => {
+    const n = f[0]||'';
+    if(cur && /^(在线)?状态$|^当前状态$/.test(n)) return cur;
+    return f[2] || f[1] || '—';
+  };
+  return `<div class="card">
+    <div class="card-h"><h3>${esc(a.l2)}详情</h3><span class="sub">示例记录 · AL-20261042</span>
+      <div class="right">${cur?`<span class="tag ${tagCls(cur)}">${esc(cur)}</span>`:''}
+      <button class="btn sm primary" onclick="advanceFlow()">确认</button>
+      <button class="btn sm" onclick="toast('已上报（原型演示）')">上报</button></div></div>
+    <div class="dbody">
+      <div class="dgrid">
+        ${(t.fields||[]).map(f=>`<dl class="drow"><dt>${esc(f[0])}</dt><dd>${esc(valOf(f))}
+          ${(f[6]&&f[6].length)?`<div class="bind-tip">${f[6].map(b=>`<span class="mono">${esc(b.no)}</span> ${esc(b.name)}｜绑定链路 ${esc(b.chain)}`).join('<br>')}</div>`:''}
+        </dd></dl>`).join('')}
+      </div>
+      ${tl}
+      ${rel.length?`<div style="margin-top:14px"><h4 style="font-size:12.5px;font-weight:600;margin-bottom:8px">关联功能</h4>
+        <div class="rel">${rel.map(r=>`<button onclick="jumpTo('${esc(r)}')">${esc(r)}</button>`).join('')}</div></div>`:''}
+      <div class="note-src">来源：《功能清单》「${esc(a.l2)}」— ${esc(a.rules||'—')}</div>
+    </div>
+  </div>`;
+}
+function jumpTo(name){
+  const t = APP.apps.find(x=>x.l2===name);
+  if(t){ selectApp(t.no); toast('已跳转到「'+name+'」'); }
+  else toast('该关联功能未在清单中列出');
+}
+
+/* ---------------- 视图：图表 ---------------- */
+function viewChart(t){
+  const kpis = [
+    ['今日告警量','38','较昨日 +12%','up'],
+    ['闭环率','86.4%','较上周 +3.1%','down'],
+    ['平均响应时长','4.2 min','较昨日 -0.6 min','down'],
+    ['抽帧成功率','97.8%','较昨日 +0.9%','down'],
+    ['设备在线率','94.2%','离线 31 台','up']
+  ];
+  const bars = [
+    ['东区',82,'#2f6fb5'],['南区',64,'#2f6fb5'],['西区',51,'#2f6fb5'],
+    ['北区',38,'#2f6fb5'],['中心区',27,'#2f6fb5']
+  ];
+  const points = [42,58,51,66,74,61,88,72,80,94,86,100];
+  const path = points.map((p,i)=>`${i?'L':'M'}${i*40+10},${150-(p-40)*1.3}`).join(' ');
+  return `<div class="kpis">${kpis.map(k=>`<div class="kpi"><div class="k">${k[0]}</div>
+    <div class="v mono">${k[1]}</div><div class="d ${k[3]}">${k[2]}</div></div>`).join('')}</div>
+    <div class="card" style="margin-bottom:14px"><div class="card-h"><h3>趋势</h3><span class="sub">近 12 个统计周期</span></div>
+      <div class="chartbox"><svg viewBox="0 0 470 160" style="width:100%;height:170px">
+        ${[0,1,2,3].map(i=>`<line x1="0" y1="${20+i*40}" x2="470" y2="${20+i*40}" stroke="#eef2f7" stroke-width="1"/>`).join('')}
+        <path d="${path}" fill="none" stroke="#2f6fb5" stroke-width="2" stroke-linejoin="round"/>
+        ${points.map((p,i)=>`<circle cx="${i*40+10}" cy="${150-(p-40)*1.3}" r="2.6" fill="#fff" stroke="#2f6fb5" stroke-width="1.6"/>`).join('')}
+      </svg>
+      <div class="legend"><span style="--c:#2f6fb5"><b></b>处理量</span><span style="--c:#e2653a"><b></b>异常量</span></div></div></div>
+    <div class="card"><div class="card-h"><h3>区域分布</h3><span class="sub">按告警量</span></div>
+      <div class="chartbox"><div class="bars">${bars.map(b=>`
+        <div class="brow"><span class="t">${b[0]}</span>
+        <span class="track"><span class="fill" style="--c:${b[2]};width:${b[1]}%"></span></span>
+        <span class="v">${b[1]}</span></div>`).join('')}</div></div></div>`;
+}
+
+/* ---------------- 视图：树 ---------------- */
+function viewTree(t){
+  const groups = ['一号分组','二号分组','三号分组','边界监控组','未分组'];
+  return `<div class="card"><div class="treewrap">
+    <div class="tree">${groups.map((g,i)=>`<div class="tnode${i===0?' on':''}" onclick="selTree(this)">
+      ${icon('tree',13)}<span>${g}</span><span class="cnt">${[12,8,6,14,3][i]}</span></div>`).join('')}</div>
+    <div class="treebody">
+      <div class="card-h" style="padding:0 0 10px"><h3>权限项</h3><span class="sub">勾选后即时生效（原型演示）</span></div>
+      ${['告警管理','告警列表与详情','告警规则配置','告警确认与上报','告警归档与统计'].map((x,i)=>`
+        <label class="drow" style="cursor:pointer"><dt style="width:auto"><input type="checkbox" ${i<3?'checked':''} style="margin-right:6px"></dt>
+        <dd>${x}</dd></label>`).join('')}
+    </div>
+  </div></div>`;
+}
+function selTree(el){ el.parentNode.querySelectorAll('.tnode').forEach(n=>n.classList.remove('on')); el.classList.add('on'); }
+
+/* ---------------- 视图：矩阵 ---------------- */
+function viewMatrix(t){
+  const cols = t.columns || [];
+  const rows = t.rows || [];
+  const statuses = ['生效','生效','生效','未配置','待确认'];
+  return `<div class="card"><div class="toolbar">
+    <div class="filter"><label>分组</label><select><option>全部</option><option>一号分组</option></select></div>
+    <div class="filter"><label>策略</label><select><option>全部</option><option>森林防火一号策略</option></select></div>
+    <button class="btn sm" style="margin-left:auto" onclick="toast('已导出（原型演示）')">导出矩阵</button>
+  </div>
+  <table class="tbl matrix"><thead><tr><th>设备</th>${cols.slice(1).map(c=>`<th>${esc(c)}</th>`).join('')}<th>当前状态</th></tr></thead>
+  <tbody>${rows.map((r,i)=>`<tr><td>${esc(r[cols[0]]||'')}</td>
+    ${cols.slice(1).map(c=>`<td class="${i%3===2?'off':'pick'}">${esc(r[c]||'—')}</td>`).join('')}
+    <td><span class="tag ${statuses[i%5]==='生效'?'ok':statuses[i%5]==='待确认'?'warn':'danger'}">${statuses[i%5]}</span></td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+/* ---------------- 视图：无独立页面 ---------------- */
+/* 清单标注「无独立页面」的 15 个功能已在生成阶段补全为真实界面，
+   这里只保留一个不再触发的分支用于兜底。 */
+function viewNone(t){
+  const a = S.app;
+  const rel = (a.related||[]).filter(x=>x!=='—');
+  return `<div class="card empty">${esc(a.desc||'')}</div>`;
+}
+
+/* ---------------- 视图：大屏 ---------------- */
+function viewScreen(t){
+  return `<div class="screen">
+    <h2>火情智能预警 · 指挥大屏</h2>
+    <div class="sub">临江林场 · 今日 · 数据每分钟刷新</div>
+    <div class="screen-grid">
+      <div>
+        <div class="spanel" style="margin-bottom:12px"><h4>今日告警</h4><div class="sbig mono">38</div>
+          <div class="srow" style="margin-top:8px"><span>紧急</span><b class="mono">4</b></div>
+          <div class="srow"><span>重要</span><b class="mono">11</b></div>
+          <div class="srow"><span>一般</span><b class="mono">23</b></div></div>
+        <div class="spanel"><h4>告警趋势（近 12 时段）</h4>
+          ${[0,2,4,6,8,10,12,14,16,18,20,22].map((h,i)=>`
+            <div class="srow" style="align-items:center;gap:8px"><span style="width:38px">${String(h).padStart(2,'0')}:00</span>
+            <span style="flex:1;height:6px;border-radius:3px;background:rgba(120,170,230,.16);overflow:hidden">
+              <span style="display:block;height:100%;width:${[18,32,26,48,35,62,44,71,55,68,41,59][i]}%;background:#4d94e8;border-radius:3px"></span></span></div>`).join('')}
+        </div>
+      </div>
+      <div class="spanel"><h4>火情热力分布</h4><div class="smap">地图热力区（示意）</div>
+        <div style="margin-top:10px" class="srow"><span>在线设备</span><b class="mono">5812 / 6170</b></div>
+        <div class="srow"><span>抽帧通道</span><b class="mono">6170</b></div>
+        <div class="srow"><span>当前告警</span><b class="mono">38</b></div></div>
+      <div>
+        <div class="spanel" style="margin-bottom:12px"><h4>待处置告警</h4>
+          ${['AL-20261042 东区 摄像头-07 紧急','AL-20261039 南区 摄像头-03 重要','AL-20261035 西区 塔台-11 一般','AL-20261031 中心区 枪机-02 重要']
+            .map(x=>`<div class="srow"><span>${x}</span></div>`).join('')}</div>
+        <div class="spanel"><h4>工单处置进度</h4>
+          <div class="srow"><span>待派单</span><b class="mono">6</b></div>
+          <div class="srow"><span>处理中</span><b class="mono">14</b></div>
+          <div class="srow"><span>待复核</span><b class="mono">3</b></div>
+          <div class="srow"><span>今日已闭环</span><b class="mono">15</b></div></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------------- 视图：移动端 ---------------- */
+function viewMobile(t){
+  return `<div style="display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap">
+    <div class="phone">
+      <div class="ph-status"><span class="mono">09:41</span><span>5G ▮</span></div>
+      <div class="ph-body">
+        <div style="font-size:15px;font-weight:600;margin-bottom:10px">待办</div>
+        ${[['AL-20261042','东区 摄像头-07','紧急'],['WO-20260988','现场处置 · 南区','重要'],['AL-20261031','中心区 枪机-02','一般']]
+          .map(x=>`<div class="card" style="padding:10px 12px;margin-bottom:9px;box-shadow:none;border-color:var(--line)">
+            <div style="display:flex;align-items:center;gap:8px"><span class="mono" style="font-size:12px;color:var(--muted)">${x[0]}</span>
+            <span class="tag ${x[2]==='紧急'?'danger':x[2]==='重要'?'warn':'blue'}" style="margin-left:auto">${x[2]}</span></div>
+            <div style="font-size:13px;margin-top:3px">${x[1]}</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:3px">剩余处置时限 00:42:10</div>
+            <div style="display:flex;gap:6px;margin-top:9px"><button class="btn sm primary" style="flex:1" onclick="toast('已签到（原型演示）')">签到</button>
+            <button class="btn sm" style="flex:1" onclick="toast('已跳转处置表单')">处置</button></div></div>`).join('')}
+      </div>
+      <div class="ph-tab"><div class="on">待办</div><div>消息</div><div>我的</div></div>
+    </div>
+    <div style="flex:1;min-width:280px">
+      <div class="card"><div class="card-h"><h3>移动端包含的界面</h3></div>
+        <div class="dbody"><div class="dgrid">
+          <dl class="drow"><dt>底部标签</dt><dd>待办 / 消息 / 我的</dd></dl>
+          <dl class="drow"><dt>列表页</dt><dd>待办工单、告警、消息列表</dd></dl>
+          <dl class="drow"><dt>详情页</dt><dd>告警详情、处置详情</dd></dl>
+          <dl class="drow"><dt>处置表单</dt><dd>签到坐标、处置说明、现场照片</dd></dl>
+        </div>
+        <div class="note-src">清单原文 ·「入口与页面要素」：${esc(S.app.entry||'')}</div></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ---------------- 抽屉 ---------------- */
+function openDrawer(idx){
+  const t = S.app.tabs[S.tab];
+  const rows = (t && t.rows) || [];
+  const row = rows[idx] || {};
+  document.getElementById('dtitle').textContent = (Object.values(row)[0] || '详情');
+  const items = Object.entries(row).map(([k,v])=>
+    `<dl class="drow"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></dl>`).join('');
+  document.getElementById('dbody').innerHTML =
+    `<div class="dgrid">${items}</div>
+     <div class="note-src">原型演示：此抽屉对应《功能清单》「${esc(S.app.l2)}」的列表行点击行为。</div>`;
+  document.getElementById('mask').classList.add('on');
+  document.getElementById('drawer').classList.add('on');
+  // 焦点移入抽屉，关闭后归还给触发元素（键盘可达性）
+  S.lastFocus = document.activeElement;
+  const x = document.querySelector('#drawer .drawer-h .x');
+  if(x) x.focus();
+}
+function closeDrawer(){
+  document.getElementById('mask').classList.remove('on');
+  document.getElementById('drawer').classList.remove('on');
+  if(S.lastFocus && document.contains(S.lastFocus)){ try{ S.lastFocus.focus(); }catch(e){} }
+  S.lastFocus = null;
+}
+document.getElementById('mask').onclick = closeDrawer;
+
+/* ---------------- 键盘与窄屏交互 ---------------- */
+/* Esc 依次关闭：抽屉 → 窄屏侧栏；Tab 在抽屉内循环（焦点不逸出） */
+document.addEventListener('keydown', function(e){
+  const drawer = document.getElementById('drawer');
+  const side  = document.getElementById('sidebar');
+  if(e.key === 'Escape'){
+    if(drawer.classList.contains('on')){ closeDrawer(); return; }
+    if(side.classList.contains('open')){ toggleSidebar(false); return; }
+  }
+  if(e.key === 'Tab' && drawer.classList.contains('on')){
+    const f = drawer.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+    if(!f.length) return;
+    const first = f[0], last = f[f.length-1];
+    if(e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+    else if(!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+  }
+});
+/* 窄屏侧栏开合 */
+function toggleSidebar(force){
+  const side = document.getElementById('sidebar');
+  const bd   = document.getElementById('sidebackdrop');
+  const tg   = document.getElementById('sidetoggle');
+  const open = (force===undefined) ? !side.classList.contains('open') : !!force;
+  side.classList.toggle('open', open);
+  bd.classList.toggle('on', open);
+  if(tg) tg.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+document.getElementById('sidetoggle').onclick = function(){ toggleSidebar(); };
+document.getElementById('sidebackdrop').onclick = function(){ toggleSidebar(false); };
+/* 选中菜单项后在窄屏自动收起侧栏 */
+const _selectAppOrig = selectApp;
+selectApp = function(no){
+  _selectAppOrig(no);
+  if(window.innerWidth <= 820) toggleSidebar(false);
+};
+
+/* ---------------- toast ---------------- */
+function toast(msg){
+  const box = document.getElementById('toasts');
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>${esc(msg)}`;
+  box.appendChild(t);
+  // 连续操作时最多同时保留 4 条，避免提示条堆叠遮挡页面
+  while(box.children.length>4) box.removeChild(box.firstChild);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),320);},2200);
+}
+
+/* ---------------- 初始化 ---------------- */
+document.getElementById('fver').textContent = APP.meta.version + '（' + APP.meta.date + '）';
+document.getElementById('msearch').oninput = e=>{ S.q = e.target.value.trim(); renderMenu(); };
+renderMenu();
+selectApp(APP.apps[0].no);
+</script>
+</body>
+</html>

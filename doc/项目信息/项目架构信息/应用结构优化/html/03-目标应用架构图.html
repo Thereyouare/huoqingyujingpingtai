@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>目标应用架构图 · 智能视觉火情预警平台</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{width:1600px;background:#EFF3F7;color:#1B2534;
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;-webkit-font-smoothing:antialiased}
+  .page{padding:30px 34px 34px}
+  .hd{background:linear-gradient(100deg,#1D3557 0%,#2C4A73 55%,#457B9D 100%);
+    border-radius:12px;padding:24px 30px;color:#fff;position:relative;overflow:hidden}
+  .hd::after{content:"";position:absolute;right:-60px;top:-80px;width:300px;height:300px;border-radius:50%;
+    background:radial-gradient(circle,rgba(232,57,70,.5),rgba(232,57,70,0) 68%)}
+  .hd h1{font-size:29px;letter-spacing:1.4px;font-weight:700}
+  .hd h1 span{font-size:14px;font-weight:400;opacity:.8;letter-spacing:.6px;margin-left:12px}
+  .hd .q{margin-top:10px;font-size:14.5px;color:#CFE0EE}
+  .hd .q b{color:#FFC9C4;font-weight:600}
+  .sec{margin-top:22px}
+  .sec-hd{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .sec-hd b{font-size:16.5px;letter-spacing:1.2px}
+  .sec-hd em{font-style:normal;font-size:11.5px;color:#457B9D;background:#E3EDF4;padding:3px 9px;border-radius:4px}
+  .sec-hd .line{flex:1;height:1px;background:linear-gradient(90deg,#C6D4E0,transparent)}
+
+  .plane{background:#fff;border:1px solid #DEE6EE;border-radius:11px;padding:15px 17px;margin-bottom:11px}
+  .plane .ph{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+  .plane .ph .t{font-size:15px;font-weight:700;color:#1D3557}
+  .plane .ph .badge{font-size:11px;padding:3px 9px;border-radius:4px;background:#E9F0F6;color:#2C4A73;border:1px solid #D2E0EC}
+  .plane .ph .badge.red{background:#FDF0EF;color:#B3341F;border-color:#F3C4BF}
+  .plane .ph .badge.orn{background:#FFF6EA;color:#9A5B06;border-color:#F7DCB2}
+  .plane .ph .why{margin-left:auto;font-size:11.5px;color:#8FA0B0}
+  .mods{display:flex;flex-wrap:wrap;gap:9px}
+  .md{font-size:12.3px;color:#3F5063;background:#F4F8FB;border:1px solid #DCE6EF;padding:7px 12px;border-radius:6px}
+  .md b{color:#1D3557;font-weight:600}
+  .md span{color:#8FA0B0;font-size:11px}
+  .md.red{background:#FDF0EF;border-color:#F3C4BF;color:#B3341F}
+  .md.red b{color:#E63946}
+  .md.orn{background:#FFF6EA;border-color:#F7DCB2;color:#9A5B06}
+  .md.orn b{color:#C46A00}
+  .md.grn{background:#EFF6F2;border-color:#C8E0D8;color:#226B57}
+  .md.grn b{color:#226B57}
+
+  .arrow{text-align:center;color:#E63946;font-size:14px;letter-spacing:3px;margin:4px 0 11px;font-weight:700}
+
+  .clusters{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+  .cl{background:#fff;border:1px solid #DEE6EE;border-radius:10px;padding:14px 16px;border-top:3px solid #E63946}
+  .cl.c2{border-top-color:#F77F00}
+  .cl .ct{font-size:15px;font-weight:700;color:#1D3557;display:flex;align-items:center;gap:9px}
+  .cl .ct code{font-family:"Consolas",monospace;font-size:11.5px;color:#B3341F;background:#FDECEA;padding:2px 7px;border-radius:4px}
+  .cl .cn{font-size:11.5px;color:#8FA0B0;margin-top:5px}
+  .cl ul{list-style:none;margin-top:10px}
+  .cl li{font-size:12.2px;color:#4F6073;padding:4px 0 4px 14px;position:relative;line-height:1.55}
+  .cl li::before{content:"";position:absolute;left:1px;top:11px;width:5px;height:5px;border-radius:50%;background:#F3C4BF}
+  .cl.c2 li::before{background:#F7DCB2}
+
+  .mqbox{background:#fff;border:1px solid #DEE6EE;border-radius:11px;padding:14px 17px;border-top:3px solid #B3341F}
+  .mqbox .mt{font-size:14.5px;font-weight:700;color:#1D3557;display:flex;align-items:center;gap:9px;margin-bottom:4px}
+  .mqbox .md2{font-size:11.5px;color:#8FA0B0;margin-bottom:11px}
+  .tps{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+  .tp{border:1px solid #F3C4BF;background:#FEF9F8;border-radius:6px;padding:8px 10px}
+  .tp .n{font-family:"Consolas","Courier New",monospace;font-size:11.5px;color:#B3341F;font-weight:600}
+  .tp .d{font-size:10.8px;color:#8A6A65;margin-top:3px;line-height:1.45}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .box{background:#fff;border:1px solid #DEE6EE;border-radius:10px;padding:14px 16px}
+  .box .bt{font-size:13.5px;font-weight:700;color:#1D3557;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .box .bt i{font-style:normal;width:4px;height:13px;border-radius:2px;display:inline-block}
+  .dec{border:1px solid #E6ECF2;border-radius:6px;padding:8px 11px;margin-bottom:7px;background:#FCFDFE}
+  .dec .n{font-size:12.3px;font-weight:600;color:#1D3557}
+  .dec .n em{font-style:normal;font-size:10.5px;margin-left:6px;padding:1px 7px;border-radius:3px}
+  .dec .n em.y{background:#FDF0EF;color:#B3341F}
+  .dec .n em.n{background:#EFF6F2;color:#226B57}
+  .dec .d{font-size:11.4px;color:#6B7A8B;margin-top:4px;line-height:1.5}
+  .foot{margin-top:20px;text-align:center;font-size:11.5px;color:#8FA0B0;border-top:1px dashed #CFD9E3;padding-top:12px}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hd">
+    <h1>智能视觉火情预警平台 · 目标应用架构<span>TARGET APPLICATION ARCHITECTURE</span></h1>
+    <div class="q">解决 <b>「用什么系统实现」</b> —— 控制管理面保持单体，数据采集面独立并弹性扩容，中间由消息中间件解耦</div>
+  </div>
+
+  <!-- 控制管理面 -->
+  <div class="sec">
+    <div class="sec-hd"><b>一、控制管理面（保持单体）</b><em>低负载 · 强一致 · 不做弹性扩容</em><div class="line"></div></div>
+    <div class="plane">
+      <div class="ph">
+        <div class="t">业务平台 · 控制管理面单体</div>
+        <div class="badge">不拆分</div>
+        <div class="why">模块低负载、事务关联紧密，拆分收益低于复杂度成本；负载平稳，无横向扩展需求</div>
+      </div>
+      <div class="mods">
+        <div class="md"><b>设备模块</b> <span>通道与档案</span></div>
+        <div class="md"><b>工单模块</b> <span>派单与处置</span></div>
+        <div class="md"><b>告警模块</b> <span>告警生成与复核</span></div>
+        <div class="md"><b>值班模块</b> <span>区域与排班</span></div>
+        <div class="md"><b>通知模块</b> <span>规则与分发</span></div>
+        <div class="md"><b>抽帧策略</b> <span>间隔与布防</span></div>
+        <div class="md"><b>系统管理</b> <span>权限与参数</span></div>
+        <div class="md orn"><b>算法网关</b> <span>业务域</span></div>
+        <div class="md orn"><b>消息中枢</b> <span>队列视图</span></div>
+        <div class="md orn"><b>场景集与输入源配置</b> <span>新增</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 消息中间件 -->
+  <div class="sec">
+    <div class="sec-hd"><b>二、消息中间件</b><em>解耦与削峰</em><div class="line"></div></div>
+    <div class="mqbox">
+      <div class="mt">消息队列<span class="badge red" style="font-size:11px;padding:2px 8px;border-radius:4px;background:#FDF0EF;color:#B3341F;border:1px solid #F3C4BF">组件已具备 · 业务未启用</span></div>
+      <div class="md2">消息体只携带对象引用与元数据，不携带图片二进制；消费端按业务唯一键幂等；堆积量作为扩容触发指标。<b>消息中枢是观察面</b>：队列情况、消费情况、是否堆积、算法结果均可查看，但不做工单处理</div>
+      <div class="tps">
+        <div class="tp"><div class="n">抽帧产出</div><div class="d">抽帧结果（引用）</div></div>
+        <div class="tp"><div class="n">算法推理任务</div><div class="d">按算法能力路由</div></div>
+        <div class="tp"><div class="n">算法结果</div><div class="d">结果汇聚 · 中枢可查</div></div>
+        <div class="tp"><div class="n">告警提取</div><div class="d">按时间窗口批量提取</div></div>
+        <div class="tp"><div class="n">工单派发</div><div class="d">异步下发</div></div>
+        <div class="tp"><div class="n">通知下发</div><div class="d">重试与幂等</div></div>
+        <div class="tp"><div class="n">数据集沉淀</div><div class="d">样本归档</div></div>
+        <div class="tp"><div class="n">分片再平衡</div><div class="d">扩缩容协调</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 数据采集面 -->
+  <div class="sec">
+    <div class="sec-hd"><b>三、数据采集面（独立部署 · 弹性扩容）</b><em>随路数增长 · 加节点即提容量</em><div class="line"></div></div>
+    <div class="clusters">
+      <div class="cl">
+        <div class="ct">抽帧服务集群</div>
+        <div class="cn">从业务单体中拆出 · CPU 密集 · 唯一必须独立扩缩的模块</div>
+        <ul>
+          <li><b>通道分片</b>：按通道标识一致性哈希分片，分片清单来自抽帧策略</li>
+          <li><b>分片分配器</b>：缓存持有分片与节点的映射，扩缩容自动再平衡</li>
+          <li><b>双拉保护</b>：分配变更时旧持有方停止领取、新持有方延迟接手</li>
+          <li><b>单通道执行单元</b>：沿用现有逐通道故障隔离逻辑，不改动</li>
+          <li><b>硬解优先</b>：硬件解码可用时降 CPU，软解兜底</li>
+          <li><b>只发消息</b>：抽完即入消息队列返回，算法调用完全异步，不再反压</li>
+        </ul>
+      </div>
+      <div class="cl c2">
+        <div class="ct">数据集沉淀与归档</div>
+        <div class="cn">从业务单体中拆出 · IO 密集型后台作业 · 负载随帧量增长</div>
+        <ul>
+          <li><b>全量留存</b>：每帧都存、不抽样，用于证明未告警的帧也已检查无异常</li>
+          <li><b>索引常驻</b>：检索条件与算法结论留在业务库与检索层，帧体统一入对象存储</li>
+          <li><b>单一存储层</b>：全量帧统一存放，按场景集保留期到期清理，不区分冷热</li>
+          <li><b>单帧降质</b>：巡检帧降分辨率与质量，告警帧保留原始分辨率</li>
+          <li><b>取回即读</b>：无归档回捞延迟，申诉举证与审计调阅实时获取</li>
+          <li><b>标注回流</b>：审核结果回写样本，导出场景集正负样本集</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 拆分决策 -->
+  <div class="sec">
+    <div class="sec-hd"><b>四、模块拆分决策</b><em>拆什么 · 不拆什么</em><div class="line"></div></div>
+    <div class="two">
+      <div class="box">
+        <div class="bt"><i style="background:#E63946"></i>拆出去（数据采集面 · 需弹性扩容）</div>
+        <div class="dec"><div class="n">抽帧能力<em class="y">拆</em></div><div class="d">CPU 密集，负载随路数线性增长，是唯一需要按 400→1000 路横向扩展的模块</div></div>
+        <div class="dec"><div class="n">数据集沉淀与归档<em class="y">拆</em></div><div class="d">样本写入与归档为 IO 密集型后台作业，与业务事务无关</div></div>
+        <div class="dec"><div class="n">消息中间件与分布式存储<em class="y">引入</em></div><div class="d">作为两面的缓冲与帧体承载，非业务模块但为弹性扩容的前置条件</div></div>
+      </div>
+      <div class="box">
+        <div class="bt"><i style="background:#457B9D"></i>保留在控制管理面（不拆）</div>
+        <div class="dec"><div class="n">告警 / 工单<em class="n">留</em></div><div class="d">强事务一致性，拆分后跨服务一致性成本远大于收益</div></div>
+        <div class="dec"><div class="n">设备 / 值班 / 通知<em class="n">留</em></div><div class="d">低负载、无横向扩展需求，与工单强关联</div></div>
+        <div class="dec"><div class="n">算法网关 / 消息中枢<em class="n">域</em></div><div class="d">业务上是独立功能域，部署上仍在控制管理面内 —— 不新增部署单元、不新增网络跳数</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 集成 -->
+  <div class="sec">
+    <div class="sec-hd"><b>五、外部集成与触达</b><em>怎么连</em><div class="line"></div></div>
+    <div class="plane" style="margin-bottom:0">
+      <div class="ph">
+        <div class="t">集成接口</div>
+        <div class="badge orn">通知渠道改 SPI 插件化</div>
+        <div class="why">新增渠道不改主流程 · 统一异步下发 · (工单号, 渠道) 幂等防重复外呼</div>
+      </div>
+      <div class="mods">
+        <div class="md grn"><b>站内通知</b> <span>已实现</span></div>
+        <div class="md red"><b>短信</b> <span>仅配置 · 待对接</span></div>
+        <div class="md red"><b>语音外呼</b> <span>仅配置 · 待对接</span></div>
+        <div class="md red"><b>对讲机</b> <span>仅配置 · 待对接</span></div>
+        <div class="md red"><b>一键告警</b> <span>仅配置 · 待对接</span></div>
+        <div class="md red"><b>邮件</b> <span>待新增类型</span></div>
+        <div class="md"><b>算法平台</b> <span>多供应商</span></div>
+        <div class="md"><b>摄像头 / NVR</b> <span>视频源</span></div>
+        <div class="md"><b>气象数据</b> <span>场景集驱动</span></div>
+        <div class="md"><b>分布式对象存储</b> <span>图片与数据集</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">智能视觉火情预警平台 · 目标应用架构 · 详见《应用结构优化方案》4.3 / 5.3 / 5.4 / 5.8</div>
+</div>
+</body>
+</html>

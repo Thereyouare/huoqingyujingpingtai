@@ -1,0 +1,152 @@
+-- ==================================================================
+-- 05-通知与算法（5 张表）
+-- 由仓库内 script/sql 与 sql/p*.sql 的 create+alter 合并而成，为「当前结构」
+-- ==================================================================
+
+-- b_notify_channel 通知渠道配置表（FR-11.1）
+create table if not exists `b_notify_channel` (
+    `id` BIGINT NOT NULL COMMENT '主键id',
+    `tenant_id` VARCHAR(20) DEFAULT '000000' COMMENT '租户编号',
+    `channel_name` VARCHAR(64) NOT NULL COMMENT '渠道名称',
+    `channel_type` VARCHAR(32) NOT NULL COMMENT '渠道类型(字典 notify_channel_type：in_site站内消息 sms短信 voice语音外呼 intercom对讲 pushAPP推送)',
+    `channel_status` TINYINT DEFAULT 1 COMMENT '渠道状态(0禁用 1启用)，禁用后不参与通知分发',
+    `api_config` TEXT NULL COMMENT '渠道对接参数(JSON：apiUrl/sign/templateId/fromNumber/channelCode/appId 等非密字段)',
+    `test_status` TINYINT NULL COMMENT '最近连通性测试状态(NULL未测试 0失败 1成功)',
+    `test_time` DATETIME NULL COMMENT '最近测试时间',
+    `test_message` VARCHAR(500) NULL COMMENT '最近测试结果说明',
+    `remark` VARCHAR(255) NULL COMMENT '备注',
+    `create_dept` BIGINT NULL COMMENT '创建部门',
+    `create_by` BIGINT NULL COMMENT '创建者',
+    `create_time` DATETIME NULL COMMENT '创建时间',
+    `update_by` BIGINT NULL COMMENT '更新者',
+    `update_time` DATETIME NULL COMMENT '更新时间',
+    `is_deleted` CHAR(1) DEFAULT '0' COMMENT '是否删除(0正常 1已删除)',
+    `degrade_order` INT(4) NOT NULL DEFAULT 0 COMMENT '渠道降级顺序(升序逐个尝试，成功即停；0 表示未设置)',
+    `app_key_cipher` VARCHAR(500) NULL COMMENT '凭证密文(AES，ENC: 前缀；密钥/证书/密码等敏感字段，页面只回显掩码)',
+    PRIMARY KEY (id),
+    INDEX idx_channel_type (channel_type),
+    UNIQUE KEY uk_channel_type (channel_type, is_deleted)
+) engine=innodb default charset=utf8mb4 comment='通知渠道配置表（FR-11.1）';
+
+-- b_notify_record 通知发送记录表（FR-11.3）
+create table if not exists `b_notify_record` (
+    `id` BIGINT NOT NULL COMMENT '主键id',
+    `tenant_id` VARCHAR(20) DEFAULT '000000' COMMENT '租户编号',
+    `ticket_id` BIGINT NULL COMMENT '【已废弃，改由 event_type + biz_id 定位】历史关联告警id',
+    `ticket_no` VARCHAR(32) NULL COMMENT '【已废弃】历史告警编号冗余',
+    `channel_id` BIGINT NOT NULL COMMENT '通知渠道id',
+    `channel_name` VARCHAR(64) NULL COMMENT '渠道名称（冗余）',
+    `channel_type` VARCHAR(20) NULL COMMENT '渠道类型（冗余）',
+    `receiver_info` VARCHAR(512) NULL COMMENT '接收人信息摘要',
+    `send_status` TINYINT NOT NULL DEFAULT 0 COMMENT '发送状态(字典 notify_send_status：0已发送 1失败 2已送达 3重发中)',
+    `fail_reason` VARCHAR(512) NULL COMMENT '失败原因',
+    `send_count` INT DEFAULT 1 COMMENT '发送次数(手动重发累计)',
+    `send_time` DATETIME NULL COMMENT '最近发送时间',
+    `create_dept` BIGINT NULL COMMENT '创建部门',
+    `create_by` BIGINT NULL COMMENT '创建者',
+    `create_time` DATETIME NULL COMMENT '创建时间',
+    `update_by` BIGINT NULL COMMENT '更新者',
+    `update_time` DATETIME NULL COMMENT '更新时间',
+    `is_deleted` CHAR(1) DEFAULT '0' COMMENT '是否删除(0正常 1已删除)',
+    `event_type` VARCHAR(20) NOT NULL DEFAULT 'ALARM' COMMENT '事件类型(字典 notify_event_type：ALARM火情告警 WORK_ORDER工单 NODE_OVERLOAD节点过载 QUEUE_LAG消息积压 TEST测试)',
+    `biz_id` BIGINT NULL COMMENT '业务主键(告警id / 工单id / 节点id，按 event_type 解释)',
+    `biz_no` VARCHAR(64) NULL COMMENT '业务编号(告警编号 / 工单编号，便于页面直达)',
+    `deliver_time` DATETIME NULL COMMENT '送达时间(同步调用成功即写，等价已送达)',
+    `resend_time` DATETIME NULL COMMENT '最近一次重发时间',
+    `resend_user` VARCHAR(64) NULL COMMENT '最近一次重发操作人',
+    PRIMARY KEY (id),
+    INDEX idx_record_ticket (ticket_id),
+    INDEX idx_record_channel (channel_id, send_time),
+    KEY idx_event_time (event_type, send_time),
+    KEY idx_biz (event_type, biz_id)
+) engine=innodb default charset=utf8mb4 comment='通知发送记录表（FR-11.3）';
+
+-- b_ai_config AI接口配置表
+create table if not exists `b_ai_config` (
+    `id` bigint(20) not null comment '主键id',
+    `tenant_id` varchar(20) default '000000' comment '租户id',
+    `config_name` varchar(100) not null comment '配置名称',
+    `platform` varchar(20) not null default 'tele' comment 'AI平台编码(字典fire_ai_platform,如tele电信星河,用于策略路由)',
+    `api_url` varchar(500) not null comment '接口地址',
+    `app_id` varchar(100) default null comment '应用ID(X-APP-ID)',
+    `app_key` varchar(500) default null comment '应用密钥(ENC:加密存储)',
+    `region` varchar(10) default null comment '区域(省份拼音缩写,如BJ/HE/HN)',
+    `device_uuid` varchar(100) default null comment '设备UUID(Device-Uuid)',
+    `timeout` INT NOT NULL DEFAULT 30 COMMENT '超时时间（秒），5~120',
+    `retry_times` int(4) default 0 comment '重试次数(0-5)',
+    `status` CHAR(1) NOT NULL DEFAULT '0' COMMENT '算法状态：0草稿 1启用 2停用',
+    `create_dept` bigint(20) default null comment '创建部门',
+    `create_by` bigint(20) default null comment '创建人',
+    `create_time` datetime default current_timestamp comment '创建时间',
+    `update_by` bigint(20) default null comment '更新人',
+    `update_time` datetime default current_timestamp on update current_timestamp comment '更新时间',
+    `remark` varchar(255) default null comment '备注',
+    `is_deleted` char(1) default '0' comment '是否删除(0正常 1已删除)',
+    `version` VARCHAR(32) NOT NULL DEFAULT '1.0.0' COMMENT '算法版本，同一算法名称可多版本，与名称联合唯一' AFTER config_name,
+    `scene_tags` VARCHAR(100) DEFAULT NULL COMMENT '适用场景，逗号分隔：1白天 2夜间 3林区 4草场 5多烟雾' AFTER version,
+    `call_mode` CHAR(1) NOT NULL DEFAULT '0' COMMENT '调用方式：0同步 1异步（异步只落库留痕，由消息中枢消费者驱动）' AFTER timeout,
+    primary key (id),
+    UNIQUE KEY uk_algo_name_version (config_name, version, is_deleted)
+) engine=innodb default charset=utf8mb4 comment='AI接口配置表';
+
+-- b_ai_call_log AI调用日志表
+create table if not exists `b_ai_call_log` (
+    `id` bigint(20) not null comment '主键id',
+    `tenant_id` varchar(20) default '000000' comment '租户id',
+    `channel_id` bigint(20) default null comment '通道ID',
+    `channel_name` varchar(100) default null comment '通道名称',
+    `task_id` varchar(64) default null comment 'AI任务ID',
+    `request_data` longtext default null comment '请求数据(demo版含完整图片BASE64,后期优化为OSS地址)',
+    `response_data` text default null comment '响应数据(原始全文)',
+    `http_status` int(6) default null comment 'HTTP状态码',
+    `has_alarm` char(1) default '0' comment '是否有告警(0否 1是)',
+    `alarm_type` varchar(20) default null comment '告警类型(fire火焰 smoke烟雾)',
+    `confidence` double default null comment '置信度(0-1)',
+    `bbox` text default null comment '目标框坐标JSON',
+    `success` char(1) default '0' comment '是否调用成功(0失败 1成功)',
+    `cost_time` int(8) default null comment '耗时(毫秒)',
+    `retry_count` int(4) default 0 comment '重试次数',
+    `error_msg` varchar(500) default null comment '错误信息',
+    `create_dept` bigint(20) default null comment '创建部门',
+    `create_by` bigint(20) default null comment '创建人',
+    `create_time` datetime default current_timestamp comment '创建时间',
+    `update_by` bigint(20) default null comment '更新人',
+    `update_time` datetime default current_timestamp on update current_timestamp comment '更新时间',
+    `is_deleted` char(1) default '0' comment '是否删除(0正常 1已删除)',
+    `ai_platform` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT 'AI平台编码' AFTER `retry_count`,
+    `call_no` VARCHAR(40) DEFAULT NULL COMMENT '调用编号：AI + yyyyMMdd + 4位序号' AFTER id,
+    `device_code` VARCHAR(64) DEFAULT NULL COMMENT '设备编号：设备编码（b_device_info.device_id），不是通道编号' AFTER channel_name,
+    `frame_no` VARCHAR(64) DEFAULT NULL COMMENT '图像/帧编号，来自抽帧任务' AFTER device_code,
+    `algo_name` VARCHAR(100) DEFAULT NULL COMMENT '本次实际调用的算法名称' AFTER frame_no,
+    `algo_version` VARCHAR(32) DEFAULT NULL COMMENT '算法版本快照' AFTER algo_name,
+    `fail_reason` CHAR(1) DEFAULT NULL COMMENT '失败原因：1超时 2服务不可达 3返回格式异常 4其他异常',
+    primary key (id),
+    key idx_channel_id (channel_id),
+    key idx_success (success),
+    key idx_create_time (create_time),
+    UNIQUE KEY uk_call_no (call_no),
+    KEY idx_fail_reason (fail_reason),
+    KEY idx_algo_name (algo_name)
+) engine=innodb default charset=utf8mb4 comment='AI调用日志表';
+
+-- b_ai_result 算法结果目录表
+create table if not exists `b_ai_result` (
+    `id` BIGINT(20) NOT NULL COMMENT '主键ID（雪花ID）',
+    `tenant_id` VARCHAR(20) DEFAULT '000000' COMMENT '租户ID',
+    `algo` VARCHAR(100) NOT NULL COMMENT '所属算法名称，对应 b_ai_config.config_name',
+    `result_code` VARCHAR(64) NOT NULL COMMENT '结果编码，算法实际返回码，同算法内唯一',
+    `result_name` VARCHAR(64) NOT NULL COMMENT '结果名称，如 有火 / 有烟 / 无火',
+    `meaning` VARCHAR(500) DEFAULT NULL COMMENT '含义说明',
+    `result_type` CHAR(1) NOT NULL DEFAULT '3' COMMENT '结果类型：1火情类 2烟雾类 3非火情类 4其他',
+    `status` CHAR(1) NOT NULL DEFAULT '1' COMMENT '启用状态：0停用 1启用',
+    `create_dept` BIGINT(20) DEFAULT NULL COMMENT '创建部门',
+    `create_by` BIGINT(20) DEFAULT NULL COMMENT '创建人',
+    `create_time` DATETIME DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+    `update_by` BIGINT(20) DEFAULT NULL COMMENT '更新人',
+    `update_time` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+    `remark` VARCHAR(255) DEFAULT NULL COMMENT '备注',
+    `is_deleted` CHAR(1) DEFAULT '0' COMMENT '是否删除(0正常 1已删除)',
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_algo_result (algo, result_code, is_deleted),
+    KEY idx_algo_status (algo, status)
+) engine=innodb default charset=utf8mb4 comment='算法结果目录表';

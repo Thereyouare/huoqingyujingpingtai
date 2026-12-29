@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>业务架构图 · 智能视觉火情预警平台</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{width:1600px;background:#EFF3F7;color:#1B2534;
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;-webkit-font-smoothing:antialiased}
+  .page{padding:30px 34px 34px}
+  .hd{background:linear-gradient(100deg,#1D3557 0%,#2C4A73 55%,#457B9D 100%);
+    border-radius:12px;padding:24px 30px;color:#fff;position:relative;overflow:hidden}
+  .hd::after{content:"";position:absolute;right:-60px;top:-80px;width:300px;height:300px;border-radius:50%;
+    background:radial-gradient(circle,rgba(232,57,70,.5),rgba(232,57,70,0) 68%)}
+  .hd h1{font-size:30px;letter-spacing:1.6px;font-weight:700}
+  .hd h1 span{font-size:15px;font-weight:400;opacity:.8;letter-spacing:.6px;margin-left:12px}
+  .hd .q{margin-top:10px;font-size:15px;color:#CFE0EE}
+  .hd .q b{color:#FFC9C4;font-weight:600}
+  .sec{margin-top:22px}
+  .sec-hd{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .sec-hd b{font-size:16.5px;letter-spacing:1.2px}
+  .sec-hd em{font-style:normal;font-size:11.5px;color:#457B9D;background:#E3EDF4;padding:3px 9px;border-radius:4px}
+  .sec-hd .line{flex:1;height:1px;background:linear-gradient(90deg,#C6D4E0,transparent)}
+
+  /* 战略目标 */
+  .goal-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .goal{background:#fff;border:1px solid #DEE6EE;border-radius:9px;padding:13px 16px;border-left:3px solid #E63946}
+  .goal .t{font-size:15px;font-weight:700;color:#1D3557}
+  .goal .t i{font-style:normal;color:#E63946;margin-right:5px}
+  .goal .d{font-size:12px;color:#6B7A8B;margin-top:5px;line-height:1.6}
+
+  /* 价值流 */
+  .flow{display:flex;align-items:stretch;background:#fff;border:1px solid #DEE6EE;border-radius:10px;padding:14px 16px}
+  .vs{flex:1;background:#F4F8FB;border:1px solid #DCE6EF;border-radius:7px;padding:11px 10px;text-align:center}
+  .vs.key{background:#FDF0EF;border-color:#F2C3BE}
+  .vs .n{font-size:10.5px;color:#9DAAB8;letter-spacing:.6px}
+  .vs .t{font-size:14.5px;font-weight:700;color:#1D3557;margin-top:3px}
+  .vs .d{font-size:11.5px;color:#6B7A8B;margin-top:5px}
+  .vs.key .t{color:#C4382F}
+  .ar{flex:0 0 30px;display:flex;align-items:center;justify-content:center;color:#E63946;font-size:15px;font-weight:700}
+
+  /* 能力域 */
+  .caps{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+  .cap{background:#fff;border:1px solid #DEE6EE;border-radius:10px;padding:14px 16px;border-top:3px solid #457B9D}
+  .cap.c2{border-top-color:#2A6F97}.cap.c3{border-top-color:#F77F00}
+  .cap.c4{border-top-color:#E63946}.cap.c5{border-top-color:#3A7CA5}.cap.c6{border-top-color:#3D4A5C}
+  .cap .t{font-size:15px;font-weight:700;color:#1D3557;display:flex;align-items:center;gap:8px}
+  .cap .t i{font-style:normal;font-size:10.5px;color:#9DAAB8;font-family:"Consolas",monospace;font-weight:400}
+  .cap ul{list-style:none;margin-top:9px}
+  .cap li{font-size:12.3px;color:#4F6073;padding:3.5px 0 3.5px 13px;position:relative;line-height:1.5}
+  .cap li::before{content:"";position:absolute;left:1px;top:10px;width:5px;height:5px;border-radius:50%;background:#A8DADC}
+
+  /* 底部两栏 */
+  .two{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}
+  .box{background:#fff;border:1px solid #DEE6EE;border-radius:10px;padding:14px 16px}
+  .box .bt{font-size:14.5px;font-weight:700;color:#1D3557;margin-bottom:11px;display:flex;align-items:center;gap:8px}
+  .box .bt i{font-style:normal;width:4px;height:14px;background:#E63946;border-radius:2px;display:inline-block}
+  .roles{display:grid;grid-template-columns:1fr;gap:8px}
+  .role{border:1px solid #E6ECF2;border-radius:7px;padding:9px 12px;background:#FCFDFE;display:flex;align-items:center;gap:12px}
+  .role .n{flex:0 0 134px;font-size:13.5px;font-weight:700;color:#1D3557;white-space:nowrap}
+  .role .n em{font-style:normal;font-size:10.5px;color:#A6B4C1;margin-left:6px;font-weight:400}
+  .role .d{font-size:11.8px;color:#6B7A8B;line-height:1.5}
+  .rule{border:1px solid #E6ECF2;border-left:3px solid #F77F00;border-radius:6px;padding:9px 12px;margin-bottom:8px;background:#FCFDFE}
+  .rule .n{font-size:13px;font-weight:700;color:#1D3557}
+  .rule .d{font-size:11.6px;color:#6B7A8B;margin-top:3px;line-height:1.55}
+  .rule .d b{color:#C4382F}
+  .foot{margin-top:20px;text-align:center;font-size:11.5px;color:#8FA0B0;border-top:1px dashed #CFD9E3;padding-top:12px}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hd">
+    <h1>智能视觉火情预警平台 · 业务架构<span>BUSINESS ARCHITECTURE</span></h1>
+    <div class="q">解决 <b>“做什么”</b> 的问题 —— 从战略目标到价值流、业务能力与组织流程，把商业目标转化为可执行的业务蓝图</div>
+  </div>
+
+  <!-- 战略目标 -->
+  <div class="sec">
+    <div class="sec-hd"><b>一、战略与目标</b><em>为什么做</em><div class="line"></div></div>
+    <div class="goal-row">
+      <div class="goal"><div class="t"><i>早</i>发现</div><div class="d">7×24 小时不间断监控，火灾萌芽期即可识别</div></div>
+      <div class="goal"><div class="t"><i>快</i>预警</div><div class="d">发现到告警推送全流程 ≤ 90 秒</div></div>
+      <div class="goal"><div class="t"><i>准</i>判断</div><div class="d">AI 初筛 + 人工复核，降低误报</div></div>
+      <div class="goal"><div class="t"><i>可</i>追溯</div><div class="d">全流程留痕，支持复盘与追责</div></div>
+    </div>
+  </div>
+
+  <!-- 价值流 -->
+  <div class="sec">
+    <div class="sec-hd"><b>二、端到端价值流</b><em>业务主线</em><div class="line"></div></div>
+    <div class="flow">
+      <div class="vs"><div class="n">01</div><div class="t">设备接入</div><div class="d">纳管摄像头</div></div>
+      <div class="ar">▶</div>
+      <div class="vs"><div class="n">02</div><div class="t">抽帧推送</div><div class="d">定时截帧送 AI</div></div>
+      <div class="ar">▶</div>
+      <div class="vs"><div class="n">03</div><div class="t">智能识别</div><div class="d">判定火/烟/光</div></div>
+      <div class="ar">▶</div>
+      <div class="vs key"><div class="n">04</div><div class="t">告警生成</div><div class="d">去重分级建单</div></div>
+      <div class="ar">▶</div>
+      <div class="vs key"><div class="n">05</div><div class="t">人工审核</div><div class="d">确认火情/标记误报</div></div>
+      <div class="ar">▶</div>
+      <div class="vs"><div class="n">06</div><div class="t">任务派发</div><div class="d">指派责任人</div></div>
+      <div class="ar">▶</div>
+      <div class="vs"><div class="n">07</div><div class="t">处置反馈</div><div class="d">到场处置归档</div></div>
+    </div>
+  </div>
+
+  <!-- 业务能力 -->
+  <div class="sec">
+    <div class="sec-hd"><b>三、业务能力地图</b><em>能做什么</em><div class="line"></div></div>
+    <div class="caps">
+      <div class="cap c1">
+        <div class="t">设备接入能力 <i>M01</i></div>
+        <ul><li>摄像头档案与纳管</li><li>通道启停与标签分组</li><li>布防时段配置</li><li>在线状态监控</li></ul>
+      </div>
+      <div class="cap c2">
+        <div class="t">视觉感知能力 <i>M02</i></div>
+        <ul><li>RTSP 视频流拉取</li><li>定时截帧与压缩编码</li><li>抽帧策略与间隔</li><li>通道健康度监控</li></ul>
+      </div>
+      <div class="cap c3">
+        <div class="t">智能识别能力 <i>M03</i></div>
+        <ul><li>外部 AI 平台对接</li><li>多算法策略适配</li><li>识别结果标准化</li><li>调用成本与可用性统计</li></ul>
+      </div>
+      <div class="cap c4">
+        <div class="t">告警决策能力 <i>M04</i></div>
+        <ul><li>告警规则匹配</li><li>重复告警去重合并</li><li>告警自动分级</li><li>人工审核与任务派发</li></ul>
+      </div>
+      <div class="cap c5">
+        <div class="t">处置协同能力 <i>M06</i></div>
+        <ul><li>我的待办 / 我的已办</li><li>值班排班与交接班</li><li>现场处置反馈填报</li><li>告警通知触达</li></ul>
+      </div>
+      <div class="cap c6">
+        <div class="t">态势洞察能力 <i>M05 / M07</i></div>
+        <ul><li>指挥大屏实时态势</li><li>告警趋势与区域分布</li><li>误报与处置效率分析</li><li>用户权限与系统参数</li></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 角色与规则 -->
+  <div class="sec">
+    <div class="sec-hd"><b>四、组织流程</b><em>谁来做 · 按什么规则</em><div class="line"></div></div>
+    <div class="two">
+      <div class="box">
+        <div class="bt"><i></i>四类业务角色</div>
+        <div class="roles">
+          <div class="role"><div class="n">系统管理员<em>M01–M07</em></div><div class="d">管设备、配规则、管账号、看运行状态</div></div>
+          <div class="role"><div class="n">审核员<em>M04</em></div><div class="d">看图判真伪，确认真火情并派发任务</div></div>
+          <div class="role"><div class="n">处置人员<em>M06</em></div><div class="d">接任务、到现场处置、回填结果</div></div>
+          <div class="role"><div class="n">指挥人员<em>M05</em></div><div class="d">看大屏掌握全局态势与趋势</div></div>
+        </div>
+      </div>
+      <div class="box">
+        <div class="bt"><i></i>贯穿流程的关键规则</div>
+        <div class="rule"><div class="n">告警去重</div><div class="d">同一通道 <b>5 分钟</b>内重复告警自动合并，仅保留首条</div></div>
+        <div class="rule"><div class="n">布防时段</div><div class="d">仅在布防时段内抽帧，节省带宽与算力</div></div>
+        <div class="rule"><div class="n">时效要求</div><div class="d">审核 <b>60 秒</b>内完成，全流程 <b>≤ 90 秒</b></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">智能视觉火情预警平台 · 业务架构（BA）· 依据《项目整体说明文档 V2.0》与 M01–M07 需求规格绘制</div>
+</div>
+</body>
+</html>

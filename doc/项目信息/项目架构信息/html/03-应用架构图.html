@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>应用架构图 · 智能视觉火情预警平台</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{width:1600px;background:#EFF3F7;color:#1B2534;
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;-webkit-font-smoothing:antialiased}
+  .page{padding:30px 34px 34px}
+  .hd{background:linear-gradient(100deg,#1D3557 0%,#2C4A73 55%,#457B9D 100%);
+    border-radius:12px;padding:24px 30px;color:#fff;position:relative;overflow:hidden}
+  .hd::after{content:"";position:absolute;right:-60px;top:-80px;width:300px;height:300px;border-radius:50%;
+    background:radial-gradient(circle,rgba(232,57,70,.5),rgba(232,57,70,0) 68%)}
+  .hd h1{font-size:30px;letter-spacing:1.6px;font-weight:700}
+  .hd h1 span{font-size:15px;font-weight:400;opacity:.8;letter-spacing:.6px;margin-left:12px}
+  .hd .q{margin-top:10px;font-size:15px;color:#CFE0EE}
+  .hd .q b{color:#FFC9C4;font-weight:600}
+  .sec{margin-top:22px}
+  .sec-hd{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .sec-hd b{font-size:16.5px;letter-spacing:1.2px}
+  .sec-hd em{font-style:normal;font-size:11.5px;color:#457B9D;background:#E3EDF4;padding:3px 9px;border-radius:4px}
+  .sec-hd .line{flex:1;height:1px;background:linear-gradient(90deg,#C6D4E0,transparent)}
+
+  /* 应用系统 */
+  .apps{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+  .app{background:#fff;border:1px solid #DEE6EE;border-radius:9px;padding:12px 14px;border-top:3px solid #457B9D}
+  .app.a1{border-top-color:#1D3557}.app.a2{border-top-color:#E63946}
+  .app.a3{border-top-color:#457B9D}.app.a4{border-top-color:#F77F00}.app.a5{border-top-color:#3D4A5C}
+  .app .t{font-size:14.5px;font-weight:700;color:#1D3557}
+  .app .u{font-size:11.5px;color:#8FA0B0;margin-top:3px}
+  .app .d{font-size:12px;color:#4F6073;margin-top:8px;line-height:1.6}
+  .app .p{font-size:10.8px;color:#A6B4C1;margin-top:8px;padding-top:7px;border-top:1px dashed #E4EBF1;font-family:"Consolas",monospace}
+
+  /* 模块矩阵 */
+  .mods{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .mod{background:#fff;border:1px solid #DEE6EE;border-radius:9px;padding:12px 14px;border-left:3px solid #457B9D}
+  .mod.m2{border-left-color:#2A6F97}.mod.m3{border-left-color:#F77F00}
+  .mod.m4{border-left-color:#E63946}.mod.m5{border-left-color:#1D3557}
+  .mod.m6{border-left-color:#3A7CA5}.mod.m7{border-left-color:#3D4A5C}.mod.m8{border-left-color:#7A9E9F}
+  .mod .n{font-size:10.5px;color:#A6B4C1;font-family:"Consolas",monospace;letter-spacing:.5px}
+  .mod .t{font-size:14px;font-weight:700;color:#1D3557;margin-top:2px}
+  .mod .d{font-size:11.8px;color:#6B7A8B;margin-top:6px;line-height:1.55}
+  .mod .api{margin-top:8px;font-size:10.8px;color:#B3341F;font-family:"Consolas",monospace;background:#FDECEA;border-radius:4px;padding:3px 7px;display:inline-block;word-break:break-all}
+
+  /* 集成视图 */
+  .integ{display:grid;grid-template-columns:1fr 1.05fr 1fr;gap:12px;align-items:stretch}
+  .icol{background:#fff;border:1px solid #DEE6EE;border-radius:10px;padding:13px 15px}
+  .icol .it{font-size:13.5px;font-weight:700;color:#1D3557;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .icol .it i{font-style:normal;width:4px;height:13px;border-radius:2px;display:inline-block;background:#457B9D}
+  .icol.mid .it i{background:#E63946}
+  .icol.ext .it i{background:#F77F00}
+  .ibox{border:1px solid #E6ECF2;border-radius:7px;padding:9px 12px;margin-bottom:8px;background:#FCFDFE}
+  .ibox .n{font-size:12.8px;font-weight:600;color:#1D3557}
+  .ibox .d{font-size:11.3px;color:#8FA0B0;margin-top:3px;line-height:1.5}
+  .ibox.ext{border-style:dashed;border-color:#F0B7B0;background:#FEF9F8}
+  .ibox.ext .n{color:#B3341F}
+  .midflow{text-align:center;font-size:12px;color:#B3341F;background:#FDF0EF;border:1px solid #F3C4BF;border-radius:7px;padding:9px 8px;margin-bottom:8px;line-height:1.5}
+  .midflow b{display:block;font-size:12.8px;margin-bottom:2px}
+  .foot{margin-top:20px;text-align:center;font-size:11.5px;color:#8FA0B0;border-top:1px dashed #CFD9E3;padding-top:12px}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="hd">
+    <h1>智能视觉火情预警平台 · 应用架构<span>APPLICATION ARCHITECTURE</span></h1>
+    <div class="q">解决 <b>“用什么系统实现”</b> 的问题 —— 规划支撑业务的应用系统、模块边界以及系统间的集成接口，确保功能落地</div>
+  </div>
+
+  <!-- 应用系统 -->
+  <div class="sec">
+    <div class="sec-hd"><b>一、应用系统</b><em>谁在用</em><div class="line"></div></div>
+    <div class="apps">
+      <div class="app a1"><div class="t">指挥大屏</div><div class="u">指挥人员</div><div class="d">全域态势感知：实时告警、地图点位、趋势与设备健康</div><div class="p">business/big-screen</div></div>
+      <div class="app a2"><div class="t">审核工作台</div><div class="u">审核员 / 处置人员</div><div class="d">工单审核、误报标记、任务派发与处置反馈填报</div><div class="p">business/work-order</div></div>
+      <div class="app a3"><div class="t">管理后台</div><div class="u">系统管理员</div><div class="d">设备、规则、值班、通知、系统参数与运维监控</div><div class="p">business/* · system/*</div></div>
+      <div class="app a4"><div class="t">移动端</div><div class="u">处置人员</div><div class="d">随身作业端：接收待办、到场处置、结果回填与推送触达</div><div class="p">plus-app · plus-uniapp</div></div>
+      <div class="app a5"><div class="t">开放接口</div><div class="u">第三方系统</div><div class="d">以 API Key 鉴权对外开放业务能力，供园区平台对接</div><div class="p">sys_api_key · Knife4j</div></div>
+    </div>
+  </div>
+
+  <!-- 应用模块 -->
+  <div class="sec">
+    <div class="sec-hd"><b>二、应用模块与边界</b><em>按什么拆</em><div class="line"></div></div>
+    <div class="mods">
+      <div class="mod"><div class="n">M01</div><div class="t">设备管理</div><div class="d">摄像头档案、通道启停、标签分组</div><div class="api">/device/*</div></div>
+      <div class="mod m2"><div class="n">M02</div><div class="t">智能抽帧</div><div class="d">拉流截帧、图片编码推送与健康监控</div><div class="api">/fire/frameGrab</div></div>
+      <div class="mod m3"><div class="n">M03</div><div class="t">AI 识别对接</div><div class="d">算法平台对接、结果标准化与调用统计</div><div class="api">/fire/recognize · aiConfig</div></div>
+      <div class="mod m4"><div class="n">M04</div><div class="t">告警与工单</div><div class="d">规则匹配、去重分级、审核与派发</div><div class="api">/workorder/*</div></div>
+      <div class="mod m5"><div class="n">M05</div><div class="t">指挥大屏</div><div class="d">态势聚合统计与告警实时推送</div><div class="api">/common/base/*</div></div>
+      <div class="mod m6"><div class="n">M06</div><div class="t">处置执行</div><div class="d">我的待办、处置反馈与闭环归档</div><div class="api">/workorder · /duty/*</div></div>
+      <div class="mod m7"><div class="n">M07</div><div class="t">系统管理</div><div class="d">账号角色、字典参数、日志与租户</div><div class="api">/system/*</div></div>
+      <div class="mod m8"><div class="n">支撑域</div><div class="t">值班 / 通知 / 策略 / 日志</div><div class="d">排班管理、通知触达、抽帧策略、对接监控</div><div class="api">/duty · /notify · /frame · /integration</div></div>
+    </div>
+  </div>
+
+  <!-- 集成接口 -->
+  <div class="sec">
+    <div class="sec-hd"><b>三、系统间集成接口</b><em>怎么连</em><div class="line"></div></div>
+    <div class="integ">
+      <div class="icol">
+        <div class="it"><i></i>平台侧应用</div>
+        <div class="ibox"><div class="n">指挥大屏</div><div class="d">消费告警与统计数据</div></div>
+        <div class="ibox"><div class="n">审核工作台</div><div class="d">读写工单与处置记录</div></div>
+        <div class="ibox"><div class="n">管理后台</div><div class="d">配置规则与系统参数</div></div>
+        <div class="ibox"><div class="n">移动端</div><div class="d">待办任务与处置回填</div></div>
+      </div>
+
+      <div class="icol mid">
+        <div class="it"><i></i>集成通道</div>
+        <div class="midflow"><b>REST / JSON</b>统一接口契约与响应包装</div>
+        <div class="midflow"><b>SSE / WebSocket</b>告警秒级推送与双向通道</div>
+        <div class="midflow"><b>定时任务</b>抽帧执行、去重窗口与清理</div>
+        <div class="midflow"><b>消息通知</b>短信、邮件与移动端推送</div>
+        <div class="midflow"><b>开放 API</b>API Key 鉴权的对外集成</div>
+      </div>
+
+      <div class="icol ext">
+        <div class="it"><i></i>外部系统</div>
+        <div class="ibox ext"><div class="n">AI 算法平台</div><div class="d">返回火 / 烟 / 光识别结果</div></div>
+        <div class="ibox ext"><div class="n">RTSP 摄像头 / NVR</div><div class="d">提供实时视频流</div></div>
+        <div class="ibox ext"><div class="n">短信 / 邮件网关</div><div class="d">告警与超时提醒触达</div></div>
+        <div class="ibox ext"><div class="n">第三方业务系统</div><div class="d">开放 API 双向对接</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">智能视觉火情预警平台 · 应用架构（AA）· 依据 ruoyi-business / ruoyi-system 实际 Controller 路由与 plus-ui 视图目录绘制</div>
+</div>
+</body>
+</html>
